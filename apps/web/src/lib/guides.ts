@@ -44,37 +44,6 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
-    slug: "iphone-price-sri-lanka",
-    title: "iPhone Price in Sri Lanka — Buy at iCrowd",
-    description:
-      "Check iPhone prices in Sri Lanka at iCrowd. Genuine Apple iPhones with island-wide delivery and a shop in Kandy.",
-    updatedAt: "2026-08-03",
-    links: [
-      { label: "iPhone price list", href: "/iphone-price-sri-lanka" },
-      { label: "Shop phones", href: "/categories/phones" },
-      { label: "Apple brand", href: "/products/brands/apple" },
-      { label: "Kandy shop", href: "/locations/kandy" },
-    ],
-    sections: [
-      {
-        heading: "Buy iPhones in Sri Lanka",
-        body: "Looking for the iPhone price in Sri Lanka? Our dedicated iPhone price list shows every current model with live LKR pricing, storage options and stock, updated as prices change. Browse the phones category for the full range, or the Apple brand page to see iPhones alongside iPads, MacBooks and AirPods from the same seller. Every iPhone is genuine and comes with warranty details listed on its product page — nothing is grey-market or reconditioned unless clearly stated.",
-      },
-      {
-        heading: "Which iPhone and storage size should you buy?",
-        body: "Storage is usually the biggest price difference between two otherwise identical iPhones, so it's worth thinking about before you buy. 128GB suits light users who lean on cloud storage for photos; 256GB is the comfortable middle ground for most people; and 512GB or 1TB makes sense if you shoot a lot of video or keep a large offline media library. If budget is the main constraint, last year's Pro model often beats this year's standard model on cameras and build quality for a similar price — compare specs on the product page before deciding.",
-      },
-      {
-        heading: "Kandy iPhones",
-        body: "Customers searching for iPhones in Kandy can visit our full shop, check stock in person, and pick up the same day when the model and colour you want is available — or arrange delivery to your address instead. Our Kandy team can also advise on trade-in style upgrades, case and accessory pairing, and which AppleCare or local warranty option applies to your purchase.",
-      },
-      {
-        heading: "Payment, warranty and delivery",
-        body: "We accept card payment and bank deposit, with orders confirmed once payment is verified. Every iPhone ships with its stated manufacturer warranty, and delivery is island-wide across Sri Lanka with tracking provided after dispatch. If you're not near Kandy, Kottawa or Matara, courier delivery is the fastest way to get a new iPhone — check the exact delivery estimate for your district at checkout.",
-      },
-    ],
-  },
-  {
     slug: "best-dji-drones-sri-lanka",
     title: "Best DJI Drones in Sri Lanka",
     description:

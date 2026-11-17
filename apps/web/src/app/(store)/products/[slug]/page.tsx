@@ -23,13 +23,16 @@ import {
   getProductReviewSummary,
   getApprovedReviews,
 } from "@icrowd/database/queries";
+import { getOrCreateShippingRates } from "@icrowd/database";
 import { queryStorefront } from "@/lib/storefront-query";
 import { normalizeProductImageUrl } from "@/lib/product-image-url";
 import {
   SITE_NAME,
   absoluteUrl,
   buildPageMetadata,
+  buildLkShippingJsonLd,
   buildProductSeoCopy,
+  buildReturnPolicyJsonLd,
   serializeJsonLd,
 } from "@/lib/seo";
 import { buildProductTagChips, formatFreshDate, formatLkr } from "@/lib/price-list";
@@ -175,7 +178,15 @@ export default async function ProductDetailPage({ params }: Props) {
   if (!product) notFound();
 
   const productUrl = absoluteUrl(`/products/${slug}`);
-  const imageUrl = primaryProductImage(product.images);
+  // Primary image first — Google treats the first entry as the main product image.
+  const imageUrls = [...product.images]
+    .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary) || a.sortOrder - b.sortOrder)
+    .map((img) => absoluteUrl(normalizeProductImageUrl(img.url)));
+  const shippingRates = await queryStorefront("shipping-rates", () => getOrCreateShippingRates()).catch(
+    () => null,
+  );
+  // Prices change often; keep the declared validity short so SERP prices stay trustworthy.
+  const priceValidUntil = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
   const productDescription =
     product.shortDescription.trim() || product.description.trim() || product.name;
 
@@ -184,7 +195,7 @@ export default async function ProductDetailPage({ params }: Props) {
     "@type": "Product",
     name: product.name,
     description: productDescription,
-    ...(imageUrl ? { image: absoluteUrl(imageUrl) } : {}),
+    ...(imageUrls.length ? { image: imageUrls } : {}),
     ...(product.sku ? { sku: product.sku } : {}),
     ...(product.brand
       ? { brand: { "@type": "Brand", name: product.brand.name } }
@@ -195,7 +206,13 @@ export default async function ProductDetailPage({ params }: Props) {
       url: productUrl,
       priceCurrency: "LKR",
       price: product.price.toFixed(2),
+      priceValidUntil,
+      itemCondition: "https://schema.org/NewCondition",
       availability: productAvailability(product),
+      ...(shippingRates
+        ? { shippingDetails: buildLkShippingJsonLd(Number(shippingRates.standardLkr)) }
+        : {}),
+      hasMerchantReturnPolicy: buildReturnPolicyJsonLd(),
       seller: {
         "@type": "Organization",
         name: SITE_NAME,

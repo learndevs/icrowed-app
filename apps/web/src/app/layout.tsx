@@ -21,6 +21,7 @@ import { clientEnv } from "@icrowd/env";
 import {
   DEFAULT_DESCRIPTION,
   DEFAULT_KEYWORDS,
+  DEFAULT_OG_IMAGE,
   DEFAULT_TITLE,
   SITE_NAME,
   absoluteUrl,
@@ -46,11 +47,13 @@ export const metadata: Metadata = {
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
     url: absoluteUrl("/"),
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
   },
   icons: buildIconsMetadata(),
   ...(googleVerification

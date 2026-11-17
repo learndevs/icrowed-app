@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import { ProductsClient } from "./ProductsClient";
 import { getBrands, getCategories, getProducts, getReviewSummariesForProducts } from "@icrowd/database/queries";
@@ -24,7 +24,7 @@ export default async function ProductsPage({
   const sp = await searchParams;
   const categorySlug = sp.category?.trim().toLowerCase();
   if (categorySlug) {
-    redirect(`/categories/${encodeURIComponent(categorySlug)}`);
+    permanentRedirect(`/categories/${encodeURIComponent(categorySlug)}`);
   }
 
   const [dbProducts, brandRows, categoryRows] = await Promise.all([

@@ -17,6 +17,7 @@ import {
   DEFAULT_TITLE,
   absoluteUrl,
   buildPageMetadata,
+  buildWebSiteJsonLd,
   serializeJsonLd,
   socialSameAs,
 } from "@/lib/seo";
@@ -63,7 +64,7 @@ export default async function HomePage() {
     "@id": absoluteUrl("/#organization"),
     name: storeName,
     url: absoluteUrl("/"),
-    ...(settings?.logoUrl ? { logo: absoluteUrl(settings.logoUrl) } : {}),
+    logo: absoluteUrl(settings?.logoUrl || "/icrowd-logo.png"),
     ...(sameAs.length ? { sameAs } : {}),
     areaServed: [
       { "@type": "Country", name: "Sri Lanka" },
@@ -128,7 +129,7 @@ export default async function HomePage() {
 
   const graphJsonLd = {
     "@context": "https://schema.org",
-    "@graph": [organizationJsonLd, ...localBusinessNodes],
+    "@graph": [buildWebSiteJsonLd(storeName), organizationJsonLd, ...localBusinessNodes],
   };
 
   return (

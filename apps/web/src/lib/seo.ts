@@ -7,6 +7,13 @@ export const DEFAULT_FAVICON_PATH = "/icrowd-favicon.png";
 /** SVG brand mark — sharp in browser tabs. */
 export const DEFAULT_FAVICON_SVG_PATH = "/icrowd-logo.svg";
 export const DEFAULT_APPLE_TOUCH_ICON_PATH = "/apple-touch-icon.png";
+/** Branded 1200×630 share card (src/app/og/route.tsx) — fallback when a page has no image. */
+export const DEFAULT_OG_IMAGE = {
+  url: "/og",
+  width: 1200,
+  height: 630,
+  alt: "iCrowd — iPhone Price in Sri Lanka",
+};
 export const DEFAULT_TITLE =
   "iCrowd — iPhone Price in Sri Lanka | Apple, Anker & DJI";
 export const DEFAULT_DESCRIPTION =
@@ -107,7 +114,7 @@ export function buildPageMetadata(opts: BuildPageMetadataOpts): Metadata {
   const description = opts.description ?? DEFAULT_DESCRIPTION;
   const canonicalPath = opts.path ?? "/";
   const url = absoluteUrl(canonicalPath);
-  const images = opts.image ? [absoluteUrl(opts.image)] : undefined;
+  const images = opts.image ? [absoluteUrl(opts.image)] : [DEFAULT_OG_IMAGE];
 
   const metadata: Metadata = {
     title: opts.absoluteTitle ? { absolute: opts.title } : opts.title,
@@ -180,6 +187,49 @@ export function buildProductSeoCopy(opts: {
     .trim()
     .slice(0, 320);
   return { title, description };
+}
+
+/**
+ * Offer.shippingDetails for Sri Lanka (Google merchant listings).
+ * Transit mirrors the FAQ: island-wide courier, "a few working days".
+ */
+export function buildLkShippingJsonLd(standardLkr: number): Record<string, unknown> {
+  return {
+    "@type": "OfferShippingDetails",
+    shippingRate: { "@type": "MonetaryAmount", value: standardLkr, currency: "LKR" },
+    shippingDestination: { "@type": "DefinedRegion", addressCountry: "LK" },
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+      transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 5, unitCode: "DAY" },
+    },
+  };
+}
+
+/**
+ * Offer.hasMerchantReturnPolicy — mirrors the FAQ: damaged/incorrect items
+ * reported within 48 hours of delivery. Keep in sync with /terms.
+ */
+export function buildReturnPolicyJsonLd(): Record<string, unknown> {
+  return {
+    "@type": "MerchantReturnPolicy",
+    applicableCountry: "LK",
+    returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+    merchantReturnDays: 2,
+    merchantReturnLink: absoluteUrl("/terms"),
+  };
+}
+
+/** WebSite JSON-LD — lets Google show the brand as the site name in results. */
+export function buildWebSiteJsonLd(name: string): Record<string, unknown> {
+  return {
+    "@type": "WebSite",
+    "@id": absoluteUrl("/#website"),
+    name,
+    alternateName: "icrowd.lk",
+    url: absoluteUrl("/"),
+    publisher: { "@id": absoluteUrl("/#organization") },
+  };
 }
 
 /** FAQPage JSON-LD for a small on-page Q&A block (People-Also-Ask style). */
