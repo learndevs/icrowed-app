@@ -23,6 +23,7 @@ type Initial = {
   whatsappEnabled: boolean;
   whatsappNumber: string | null;
   spinGameEnabled: boolean;
+  brandMarqueeEnabled: boolean;
   spinHideAfterPlay: boolean;
 };
 
@@ -51,6 +52,7 @@ export function StoreInfoTab({ initial }: { initial: Initial }) {
   const [waOn, setWaOn] = useState(Boolean(initial.whatsappEnabled));
   const [waNumber, setWaNumber] = useState(initial.whatsappNumber ?? "");
   const [spinOn, setSpinOn] = useState(Boolean(initial.spinGameEnabled));
+  const [brandLine, setBrandLine] = useState(Boolean(initial.brandMarqueeEnabled));
   const [spinHide, setSpinHide] = useState(initial.spinHideAfterPlay ?? true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -73,6 +75,7 @@ export function StoreInfoTab({ initial }: { initial: Initial }) {
           whatsappEnabled: waOn,
           whatsappNumber: waNumber,
           spinGameEnabled: spinOn,
+          brandMarqueeEnabled: brandLine,
           spinHideAfterPlay: spinHide,
         }),
       });
@@ -221,6 +224,15 @@ export function StoreInfoTab({ initial }: { initial: Initial }) {
               />
             </div>
           )}
+        </div>
+
+        <div className="pt-4 border-t border-[var(--border)]">
+          <Switch
+            checked={brandLine}
+            onChange={setBrandLine}
+            label="Brand line on the home page"
+            description="A scrolling line of your active brand names under the hero. Each name opens that brand's products."
+          />
         </div>
 
         <div className="flex items-center gap-3 pt-4 border-t border-[var(--border)]">

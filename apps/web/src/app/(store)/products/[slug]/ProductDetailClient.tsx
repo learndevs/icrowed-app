@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, PackageX } from "lucide-react";
+import { AlertTriangle, ChevronRight, PackageX } from "lucide-react";
 import {
   activeVariantDimensions,
   colorSwatchHexByValue,
@@ -14,6 +14,7 @@ import {
 import { useCart } from "@/context/CartContext";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { WhatsAppIcon } from "@/components/layout/WhatsAppButton";
 
 export interface ProductVariantRow {
   id: string;
@@ -34,6 +35,8 @@ interface Props {
     variants: ProductVariantRow[];
     primaryImageUrl: string | null;
   };
+  /** Set when the admin has the WhatsApp button turned on. */
+  whatsapp?: { number: string; storeName: string } | null;
 }
 
 function matchesPartial(
@@ -155,7 +158,7 @@ function BaseStockIndicator({ stock }: Readonly<{ stock: number }>) {
   return null;
 }
 
-export function ProductDetailClient({ product }: Readonly<Props>) {
+export function ProductDetailClient({ product, whatsapp }: Readonly<Props>) {
   const { addItem } = useCart();
   const router = useRouter();
 
@@ -378,6 +381,37 @@ export function ProductDetailClient({ product }: Readonly<Props>) {
         <p className="text-xs text-rose-600 font-semibold">
           This selection is out of stock.
         </p>
+      )}
+
+      {whatsapp && (
+        <a
+          href={`https://wa.me/${whatsapp.number}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => {
+            // Built on click so it carries the option picked and the exact page.
+            const choice = selectedVariant ? formatVariantChoiceLabel(selectedVariant.options, selectedVariant.name) : "";
+            const text = [
+              `Hi ${whatsapp.storeName}! ${outOfStock ? "When will this be back in stock?" : "I have a question about this product:"}`,
+              `*${product.name}*${choice ? ` (${choice})` : ""}`,
+              fmt(displayPrice),
+              window.location.href,
+            ].join("\n");
+            e.currentTarget.href = `https://wa.me/${whatsapp.number}?text=${encodeURIComponent(text)}`;
+          }}
+          className="group flex items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-3 transition-colors hover:border-[#25d366]/60 hover:bg-[#25d366]/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25d366]/40"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#25d366]/10 text-[#128c7e] transition-colors group-hover:bg-[#25d366] group-hover:text-white">
+            <WhatsAppIcon className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-gray-900">
+              {outOfStock ? "Ask when it\u2019s back in stock" : "Questions about this product?"}
+            </span>
+            <span className="block text-xs text-gray-500">Chat with us on WhatsApp. We usually reply within minutes.</span>
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#128c7e]" />
+        </a>
       )}
     </div>
   );

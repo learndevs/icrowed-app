@@ -29,6 +29,7 @@ import {
   siteUrl,
 } from "@/lib/seo";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
+import { ReferralCapture } from "@/components/layout/ReferralCapture";
 
 const googleVerification = clientEnv.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 
@@ -71,6 +72,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col font-sans antialiased">
         <CartProvider><WishlistProvider>{children}</WishlistProvider></CartProvider>
         <GoogleAnalytics />
+        <ReferralCapture />
       </body>
     </html>
   );

@@ -111,6 +111,8 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f <file>
 | 21 | `drizzle/0007_whatsapp_spin_game.sql` | WhatsApp button and Spin & Win switches, plus the `spin_plays` table (one spin per customer per month). Both features start off. |
 | 22 | `drizzle/0008_spin_hide_after_play.sql` | Admin option to hide or keep the Spin & Win button after the customer's monthly spin (default: hide). |
 | 23 | `drizzle/0009_store_gallery.sql` | Home page shop photo gallery: `gallery_images` table and its on/off switch (starts off). |
+| 24 | `drizzle/0010_brand_marquee.sql` | On/off switch for the scrolling brand line on the home page (starts off). |
+| 25 | `drizzle/0011_referrals.sql` | Referral programme: settings on `loyalty_settings`, plus `referral_codes` and `referrals` tables. Starts off. |
 
 To check that the newest migrations are in:
 

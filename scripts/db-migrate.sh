@@ -46,5 +46,7 @@ run "$DB/drizzle/0006_hero_slide_colors.sql"
 run "$DB/drizzle/0007_whatsapp_spin_game.sql"
 run "$DB/drizzle/0008_spin_hide_after_play.sql"
 run "$DB/drizzle/0009_store_gallery.sql"
+run "$DB/drizzle/0010_brand_marquee.sql"
+run "$DB/drizzle/0011_referrals.sql"
 
 echo "All migrations applied."

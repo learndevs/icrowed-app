@@ -23,7 +23,8 @@ import {
   getProductReviewSummary,
   getApprovedReviews,
 } from "@icrowd/database/queries";
-import { getOrCreateShippingRates } from "@icrowd/database";
+import { getOrCreateShippingRates, getOrCreateStoreSettings } from "@icrowd/database";
+import { whatsappDigits } from "@/lib/spin-game";
 import { queryStorefront } from "@/lib/storefront-query";
 import { normalizeProductImageUrl } from "@/lib/product-image-url";
 import {
@@ -182,9 +183,12 @@ export default async function ProductDetailPage({ params }: Props) {
   const imageUrls = [...product.images]
     .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary) || a.sortOrder - b.sortOrder)
     .map((img) => absoluteUrl(normalizeProductImageUrl(img.url)));
-  const shippingRates = await queryStorefront("shipping-rates", () => getOrCreateShippingRates()).catch(
-    () => null,
-  );
+  const [shippingRates, storeSettings] = await Promise.all([
+    queryStorefront("shipping-rates", () => getOrCreateShippingRates()).catch(() => null),
+    queryStorefront("store-settings", () => getOrCreateStoreSettings()).catch(() => null),
+  ]);
+  const waNumber = storeSettings?.whatsappEnabled ? whatsappDigits(storeSettings.whatsappNumber) : "";
+  const whatsapp = waNumber ? { number: waNumber, storeName: storeSettings?.storeName || "iCrowd" } : null;
   // Prices change often; keep the declared validity short so SERP prices stay trustworthy.
   const priceValidUntil = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
   const productDescription =
@@ -388,6 +392,7 @@ export default async function ProductDetailPage({ params }: Props) {
             </div>
 
             <ProductDetailClient
+              whatsapp={whatsapp}
               product={{
                 id: product.id,
                 name: product.name,

@@ -15,9 +15,11 @@ import {
   redeemPointsForOrder,
   LoyaltyError,
 } from "@icrowd/database/queries";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { requireAdmin } from "@/lib/admin";
 import { getSessionUser } from "@/lib/session";
+import { getStaffFromSession } from "@/lib/admin-auth";
+import { couponDiscount, couponProblem, normalizeCouponCode } from "@/lib/coupons";
 import { generateOrderNumber } from "@/lib/utils";
 import { sendEmail } from "@/lib/email";
 import { orderConfirmationTemplate } from "@/lib/email-templates/orderConfirmation";
@@ -93,6 +95,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Order must include at least one item" }, { status: 400 });
     }
 
+    // Only staff (manual orders in the admin) may set a discount by hand; customers get coupon + points only.
+    const staff = await getStaffFromSession();
+    const manualDiscount = staff ? Math.max(0, Number(discount) || 0) : 0;
+    const code = couponCode ? normalizeCouponCode(couponCode) : null;
+
     const orderNumber = generateOrderNumber();
 
     const { order, preparedItems, subtotal, validatedShippingCost, deliveryType, finalDiscount, total } =
@@ -124,7 +131,33 @@ export async function POST(req: NextRequest) {
           );
         }
 
-        const finalDiscount = Number(discount) + redemption.discount;
+        let couponOff = 0;
+        if (code) {
+          // Claim one use atomically: a parallel order cannot slip past max_uses.
+          const [coupon] = await tx
+            .update(coupons)
+            .set({ usedCount: sql`${coupons.usedCount} + 1` })
+            .where(
+              and(
+                eq(coupons.code, code),
+                or(isNull(coupons.maxUses), lt(coupons.usedCount, coupons.maxUses)),
+              ),
+            )
+            .returning();
+          if (!coupon) {
+            throw new OrderItemError("This coupon is not valid any more. Please remove it and try again.");
+          }
+          // usedCount was already bumped; check the rest against the count before this order.
+          const problem = couponProblem({ ...coupon, usedCount: coupon.usedCount - 1 }, subtotal);
+          if (problem) throw new OrderItemError(problem);
+          couponOff = couponDiscount(coupon, subtotal);
+          // The customer saw a different amount (coupon edited meanwhile): make them confirm the new one.
+          if (!staff && Math.abs(Number(discount) - couponOff) > 0.01) {
+            throw new OrderItemError("Your coupon discount has changed. Please re-apply the coupon.");
+          }
+        }
+
+        const finalDiscount = couponOff + manualDiscount + redemption.discount;
         const total = subtotal + validatedShippingCost - finalDiscount;
         if (total < 0) throw new OrderItemError("Discount exceeds the order total");
 
@@ -146,7 +179,7 @@ export async function POST(req: NextRequest) {
             discount: String(finalDiscount),
             loyaltyPointsRedeemed: redemption.points,
             loyaltyDiscount: String(redemption.discount),
-            couponCode: couponCode ?? null,
+            couponCode: code,
             total: String(total),
             paymentMethod,
             deliveryTypeId: deliveryType.id,
@@ -179,13 +212,6 @@ export async function POST(req: NextRequest) {
             points: redemption.points,
             orderNumber,
           });
-        }
-
-        if (couponCode) {
-          await tx
-            .update(coupons)
-            .set({ usedCount: sql`${coupons.usedCount} + 1` })
-            .where(eq(coupons.code, couponCode));
         }
 
         return {
@@ -240,8 +266,7 @@ export async function POST(req: NextRequest) {
     if (err instanceof OrderItemError || err instanceof LoyaltyError) {
       return NextResponse.json({ error: err.message }, { status: 400 });
     }
-    const message = err instanceof Error ? err.message : String(err);
     console.error("Create order error:", err);
-    return NextResponse.json({ error: "Failed to create order", detail: message }, { status: 500 });
+    return NextResponse.json({ error: "Failed to create order. Please try again." }, { status: 500 });
   }
 }

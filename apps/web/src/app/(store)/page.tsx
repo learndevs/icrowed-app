@@ -6,12 +6,13 @@ import { TopSellingProductsSection } from "@/components/home/TopSellingProductsS
 import { HomeReviewsSection } from "@/components/home/HomeReviewsSection";
 import { HomeOffersSection } from "@/components/home/HomeOffersSection";
 import { HomeGallerySection } from "@/components/home/HomeGallerySection";
+import { HomeBrandMarquee } from "@/components/home/HomeBrandMarquee";
 import {
   getActiveStoreLocations,
   getOrCreateStoreSettings,
   ensureDefaultStoreLocations,
 } from "@icrowd/database";
-import { getActiveGalleryImages, getActiveHeroSlides } from "@icrowd/database/queries";
+import { getActiveGalleryImages, getActiveHeroSlides, getBrands } from "@icrowd/database/queries";
 import { formatAddress } from "@/lib/contact-page";
 import { getStorefrontContactInfoSafe } from "@/lib/contact-page.server";
 import { queryStorefront } from "@/lib/storefront-query";
@@ -47,6 +48,9 @@ export default async function HomePage() {
     // Carousel is optional: on DB failure the page still renders without it.
     queryStorefront("home-hero-slides", () => getActiveHeroSlides()).catch(() => []),
   ]);
+  const brandLine = settings?.brandMarqueeEnabled
+    ? await queryStorefront("home-brand-line", () => getBrands()).catch(() => [])
+    : [];
   const gallery = settings?.galleryEnabled
     ? await queryStorefront("home-gallery", () => getActiveGalleryImages()).catch(() => [])
     : [];
@@ -157,6 +161,8 @@ export default async function HomePage() {
       <HomeHero flushTop={heroSlides.length > 0} />
 
       <CategoryShowcaseCards />
+
+      {brandLine.length > 0 && <HomeBrandMarquee brands={brandLine} />}
 
       <TopSellingProductsSection />
 

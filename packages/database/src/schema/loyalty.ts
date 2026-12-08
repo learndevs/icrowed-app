@@ -35,6 +35,12 @@ export const loyaltySettings = pgTable("loyalty_settings", {
   minRedeemPoints: integer("min_redeem_points").default(100).notNull(),
   /** Max share of the order subtotal that points can pay for (0–100). */
   maxRedeemPercent: integer("max_redeem_percent").default(50).notNull(),
+  /** Referral programme: both sides are paid when the friend's first order is delivered. */
+  referralEnabled: boolean("referral_enabled").default(false).notNull(),
+  referralInviterPoints: integer("referral_inviter_points").default(500).notNull(),
+  referralFriendPoints: integer("referral_friend_points").default(500).notNull(),
+  /** Minimum item subtotal (LKR) of the friend's first order. */
+  referralMinOrder: decimal("referral_min_order", { precision: 12, scale: 2 }).default("5000").notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 

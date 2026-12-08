@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, coupons } from "@icrowd/database";
 import { eq } from "drizzle-orm";
+import { couponDiscount, couponProblem, normalizeCouponCode } from "@/lib/coupons";
 
 export async function POST(req: NextRequest) {
   try {
@@ -11,36 +12,17 @@ export async function POST(req: NextRequest) {
     }
 
     const coupon = await db.query.coupons.findFirst({
-      where: eq(coupons.code, code.trim().toUpperCase()),
+      where: eq(coupons.code, normalizeCouponCode(code)),
     });
 
     if (!coupon) {
       return NextResponse.json({ valid: false, message: "Coupon code not found" });
     }
 
-    if (!coupon.isActive) {
-      return NextResponse.json({ valid: false, message: "This coupon is no longer active" });
-    }
+    const problem = couponProblem(coupon, subtotal);
+    if (problem) return NextResponse.json({ valid: false, message: problem });
 
-    if (coupon.expiresAt && new Date(coupon.expiresAt) < new Date()) {
-      return NextResponse.json({ valid: false, message: "This coupon has expired" });
-    }
-
-    if (coupon.maxUses !== null && coupon.usedCount >= coupon.maxUses) {
-      return NextResponse.json({ valid: false, message: "This coupon has reached its usage limit" });
-    }
-
-    if (coupon.minOrderAmount && subtotal < Number(coupon.minOrderAmount)) {
-      return NextResponse.json({
-        valid: false,
-        message: `Minimum order amount is LKR ${Number(coupon.minOrderAmount).toLocaleString()}`,
-      });
-    }
-
-    const discount =
-      coupon.type === "percent"
-        ? Math.round((subtotal * Number(coupon.value)) / 100)
-        : Math.min(Number(coupon.value), subtotal);
+    const discount = couponDiscount(coupon, subtotal);
 
     return NextResponse.json({
       valid: true,

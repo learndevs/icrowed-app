@@ -46,6 +46,7 @@ export async function PUT(req: NextRequest) {
       "spinGameEnabled",
       "spinHideAfterPlay",
       "galleryEnabled",
+      "brandMarqueeEnabled",
     ];
     for (const k of allowed) {
       if (k in body) safe[k] = body[k];

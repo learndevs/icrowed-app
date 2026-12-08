@@ -23,3 +23,4 @@ export * from "./loyalty";
 export * from "./hero_slides";
 export * from "./spin_game";
 export * from "./gallery_images";
+export * from "./referrals";

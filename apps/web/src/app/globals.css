@@ -473,3 +473,59 @@ body {
   .bento-img, .bento-in .bento-img { transform: none; transition: none; }
   .bento-blob { animation: none; }
 }
+
+/* ── Home brand line (Apple-style marquee) ── */
+.brand-marquee-section {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+.brand-marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+.brand-track {
+  display: flex;
+  width: max-content;
+  animation: brand-scroll var(--marquee-duration, 40s) linear infinite;
+}
+@keyframes brand-scroll { to { transform: translateX(-50%); } }
+/* Hovering or tabbing into the line stops it, so a name can be picked. */
+.brand-marquee:hover .brand-track,
+.brand-marquee:focus-within .brand-track { animation-play-state: paused; }
+
+.brand-name {
+  display: inline-block;
+  color: #86868b;
+  white-space: nowrap;
+  transition: color 0.35s ease, opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Spotlight: the hovered name lights up, the rest step back. */
+.brand-marquee:hover .brand-name { opacity: 0.35; }
+.brand-marquee .brand-name:hover,
+.brand-marquee .brand-name:focus-visible {
+  opacity: 1;
+  transform: translateY(-2px);
+  outline: none;
+  background: linear-gradient(90deg, #0c4a6e 0%, #0369a1 45%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.brand-name::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  right: 50%;
+  bottom: 0.35em;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #0369a1, #38bdf8);
+  transition: left 0.4s cubic-bezier(0.22, 1, 0.36, 1), right 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.brand-name:hover::after,
+.brand-name:focus-visible::after { left: 1.5rem; right: 1.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-track { animation: none; }
+  .brand-marquee { overflow-x: auto; }
+}

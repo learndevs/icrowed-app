@@ -63,5 +63,8 @@ export const storeSettings = pgTable("store_settings", {
   /** Shop photo bento gallery on the home page */
   galleryEnabled: boolean("gallery_enabled").notNull().default(false),
 
+  /** Scrolling line of brand names on the home page */
+  brandMarqueeEnabled: boolean("brand_marquee_enabled").notNull().default(false),
+
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

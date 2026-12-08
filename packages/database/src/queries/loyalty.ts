@@ -6,6 +6,7 @@ import {
   loyaltyTiers,
   loyaltyTransactions,
   orders,
+  referrals,
 } from "../schema";
 
 type DbExecutor = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -296,10 +297,64 @@ export async function awardPointsForOrder(orderId: string): Promise<number> {
       spendDelta: total,
       note: `Order ${order.orderNumber}`,
     });
+    await settleReferral(tx, order);
     if (!ok) return 0;
     await tx.update(orders).set({ loyaltyPointsEarned: points }).where(eq(orders.id, orderId));
     return points;
   });
+}
+
+/**
+ * Pays a pending referral when the friend's order is delivered.
+ * Only the friend's very first order counts: any other order (or a first order under the minimum) closes it as not_qualified.
+ */
+async function settleReferral(tx: DbExecutor, order: typeof orders.$inferSelect) {
+  if (!order.userId) return;
+  const [ref] = await tx
+    .select()
+    .from(referrals)
+    .where(and(eq(referrals.refereeId, order.userId), eq(referrals.status, "pending")))
+    .for("update");
+  if (!ref) return;
+  const settings = await getLoyaltySettings(tx);
+  if (!settings.referralEnabled) return;
+
+  const [first] = await tx
+    .select({ id: orders.id })
+    .from(orders)
+    .where(eq(orders.userId, order.userId))
+    .orderBy(asc(orders.createdAt))
+    .limit(1);
+  if (first?.id !== order.id || Number(order.subtotal) < Number(settings.referralMinOrder)) {
+    await tx
+      .update(referrals)
+      .set({ status: "not_qualified", orderId: first?.id ?? order.id })
+      .where(eq(referrals.id, ref.id));
+    return;
+  }
+
+  const friend = Math.max(0, settings.referralFriendPoints);
+  const inviter = Math.max(0, settings.referralInviterPoints);
+  await applyEntry(tx, {
+    userId: order.userId,
+    orderId: order.id,
+    type: "referral_friend",
+    points: friend,
+    lifetimeDelta: friend,
+    note: `Referral welcome bonus (order ${order.orderNumber})`,
+  });
+  await applyEntry(tx, {
+    userId: ref.referrerId,
+    orderId: order.id,
+    type: "referral_inviter",
+    points: inviter,
+    lifetimeDelta: inviter,
+    note: "Referral reward: a friend you invited received their first order",
+  });
+  await tx
+    .update(referrals)
+    .set({ status: "rewarded", orderId: order.id, friendPoints: friend, inviterPoints: inviter, rewardedAt: new Date() })
+    .where(eq(referrals.id, ref.id));
 }
 
 /** Undo an order's earn and give back redeemed points (refund / cancellation). Idempotent. */
@@ -333,6 +388,32 @@ export async function reverseOrderLoyalty(orderId: string) {
         points: -redeem.points,
         note: `Points returned for order ${order.orderNumber}`,
       });
+    }
+
+    // A refunded first order takes back both referral rewards.
+    const [ref] = await tx
+      .select()
+      .from(referrals)
+      .where(and(eq(referrals.orderId, orderId), eq(referrals.status, "rewarded")))
+      .for("update");
+    if (ref) {
+      await applyEntry(tx, {
+        userId: ref.refereeId,
+        orderId,
+        type: "referral_friend_reversal",
+        points: -ref.friendPoints,
+        lifetimeDelta: -ref.friendPoints,
+        note: `Referral bonus removed: order ${order.orderNumber} refunded or cancelled`,
+      });
+      await applyEntry(tx, {
+        userId: ref.referrerId,
+        orderId,
+        type: "referral_inviter_reversal",
+        points: -ref.inviterPoints,
+        lifetimeDelta: -ref.inviterPoints,
+        note: "Referral reward removed: your friend's order was refunded",
+      });
+      await tx.update(referrals).set({ status: "reversed" }).where(eq(referrals.id, ref.id));
     }
   });
 }

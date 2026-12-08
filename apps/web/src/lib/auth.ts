@@ -58,6 +58,8 @@ export const auth = betterAuth({
   }),
   advanced: {
     database: { generateId: "uuid" },
+    // nginx overwrites X-Real-IP with the visitor's address (scripts/setup-nginx-reverse-proxy.sh), so it can't be faked.
+    ipAddress: { ipAddressHeaders: ["x-real-ip"] },
   },
   user: {
     fields: { name: "fullName", image: "avatarUrl" },
