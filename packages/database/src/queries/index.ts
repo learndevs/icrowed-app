@@ -26,3 +26,5 @@ export * from "./emailTemplates";
 export * from "./blogPosts";
 export * from "./loyalty";
 export * from "./heroSlides";
+export * from "./spinGame";
+export * from "./gallery";

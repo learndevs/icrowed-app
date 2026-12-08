@@ -51,5 +51,17 @@ export const storeSettings = pgTable("store_settings", {
   /** Background colour of the band around the home page carousel */
   heroBgColor: varchar("hero_bg_color", { length: 7 }).notNull().default("#ffffff"),
 
+  /** Floating WhatsApp chat button */
+  whatsappEnabled: boolean("whatsapp_enabled").notNull().default(false),
+  whatsappNumber: varchar("whatsapp_number", { length: 20 }),
+
+  /** Monthly "Spin & Win" wheel for logged-in customers */
+  spinGameEnabled: boolean("spin_game_enabled").notNull().default(false),
+  /** Hide the Spin & Win button once the customer has used this month's spin */
+  spinHideAfterPlay: boolean("spin_hide_after_play").notNull().default(true),
+
+  /** Shop photo bento gallery on the home page */
+  galleryEnabled: boolean("gallery_enabled").notNull().default(false),
+
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

@@ -20,6 +20,10 @@ type Initial = {
   faviconUrl: string | null;
   socialLinks: unknown;
   christmasEffect: boolean;
+  whatsappEnabled: boolean;
+  whatsappNumber: string | null;
+  spinGameEnabled: boolean;
+  spinHideAfterPlay: boolean;
 };
 
 export function StoreInfoTab({ initial }: { initial: Initial }) {
@@ -44,6 +48,10 @@ export function StoreInfoTab({ initial }: { initial: Initial }) {
     youtube: social.youtube ?? "",
   });
   const [christmas, setChristmas] = useState(Boolean(initial.christmasEffect));
+  const [waOn, setWaOn] = useState(Boolean(initial.whatsappEnabled));
+  const [waNumber, setWaNumber] = useState(initial.whatsappNumber ?? "");
+  const [spinOn, setSpinOn] = useState(Boolean(initial.spinGameEnabled));
+  const [spinHide, setSpinHide] = useState(initial.spinHideAfterPlay ?? true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -58,7 +66,15 @@ export function StoreInfoTab({ initial }: { initial: Initial }) {
       const res = await fetch("/api/admin/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, socialLinks: socials, christmasEffect: christmas }),
+        body: JSON.stringify({
+          ...form,
+          socialLinks: socials,
+          christmasEffect: christmas,
+          whatsappEnabled: waOn,
+          whatsappNumber: waNumber,
+          spinGameEnabled: spinOn,
+          spinHideAfterPlay: spinHide,
+        }),
       });
       if (!res.ok) throw new Error((await res.json())?.error ?? "Failed");
       setMsg("Saved.");
@@ -174,6 +190,37 @@ export function StoreInfoTab({ initial }: { initial: Initial }) {
             label="Christmas snow effect"
             description="Shows falling snow on the storefront. Changes appear within about a minute."
           />
+        </div>
+
+        <div className="pt-4 border-t border-[var(--border)] space-y-3">
+          <Switch
+            checked={waOn}
+            onChange={setWaOn}
+            label="WhatsApp chat button"
+            description="Floating button on every store page. Opens WhatsApp with the page the customer is viewing."
+          />
+          <FormField label="WhatsApp number" hint="e.g. 077 123 4567 or +94 77 123 4567">
+            <Input value={waNumber} onChange={(e) => setWaNumber(e.target.value)} placeholder="077 123 4567" />
+          </FormField>
+        </div>
+
+        <div className="pt-4 border-t border-[var(--border)]">
+          <Switch
+            checked={spinOn}
+            onChange={setSpinOn}
+            label="Spin & Win game"
+            description="Logged-in customers spin once a month: 200 points (50%), free delivery coupon (40%) or 500 points (10%)."
+          />
+          {spinOn && (
+            <div className="mt-3 pl-4 border-l-2 border-[var(--border)]">
+              <Switch
+                checked={spinHide}
+                onChange={setSpinHide}
+                label="Hide the button after the customer has spun"
+                description="Off: the button stays, and opening it shows their prize and coupon code again until next month."
+              />
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-3 pt-4 border-t border-[var(--border)]">

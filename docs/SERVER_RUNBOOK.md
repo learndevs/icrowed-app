@@ -108,6 +108,9 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f <file>
 | 18 | `drizzle/0004_hero_slides.sql` | Home carousel table and 3 test slides (phones, drones, earbuds). Slides are added only if the table is empty. |
 | 19 | `drizzle/0005_hero_bg_color.sql` | Background colour of the band around the carousel (default white) |
 | 20 | `drizzle/0006_hero_slide_colors.sql` | Optional tagline, title and button colours per slide. Empty means automatic. |
+| 21 | `drizzle/0007_whatsapp_spin_game.sql` | WhatsApp button and Spin & Win switches, plus the `spin_plays` table (one spin per customer per month). Both features start off. |
+| 22 | `drizzle/0008_spin_hide_after_play.sql` | Admin option to hide or keep the Spin & Win button after the customer's monthly spin (default: hide). |
+| 23 | `drizzle/0009_store_gallery.sql` | Home page shop photo gallery: `gallery_images` table and its on/off switch (starts off). |
 
 To check that the newest migrations are in:
 

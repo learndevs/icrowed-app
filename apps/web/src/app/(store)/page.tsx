@@ -5,12 +5,13 @@ import { CategoryShowcaseCards } from "@/components/home/CategoryShowcaseCards";
 import { TopSellingProductsSection } from "@/components/home/TopSellingProductsSection";
 import { HomeReviewsSection } from "@/components/home/HomeReviewsSection";
 import { HomeOffersSection } from "@/components/home/HomeOffersSection";
+import { HomeGallerySection } from "@/components/home/HomeGallerySection";
 import {
   getActiveStoreLocations,
   getOrCreateStoreSettings,
   ensureDefaultStoreLocations,
 } from "@icrowd/database";
-import { getActiveHeroSlides } from "@icrowd/database/queries";
+import { getActiveGalleryImages, getActiveHeroSlides } from "@icrowd/database/queries";
 import { formatAddress } from "@/lib/contact-page";
 import { getStorefrontContactInfoSafe } from "@/lib/contact-page.server";
 import { queryStorefront } from "@/lib/storefront-query";
@@ -46,6 +47,9 @@ export default async function HomePage() {
     // Carousel is optional: on DB failure the page still renders without it.
     queryStorefront("home-hero-slides", () => getActiveHeroSlides()).catch(() => []),
   ]);
+  const gallery = settings?.galleryEnabled
+    ? await queryStorefront("home-gallery", () => getActiveGalleryImages()).catch(() => [])
+    : [];
 
   const storeName = settings?.storeName?.trim() || "iCrowd";
   const social = (settings?.socialLinks ?? {}) as Record<string, string>;
@@ -157,6 +161,8 @@ export default async function HomePage() {
       <TopSellingProductsSection />
 
       <HomeReviewsSection />
+
+      {gallery.length > 0 && <HomeGallerySection photos={gallery} />}
 
       <HomeOffersSection />
     </div>

@@ -11,6 +11,7 @@ import {
   BarChart3,
   Megaphone,
   GalleryHorizontal,
+  LayoutGrid,
   Ticket,
   Settings,
   Smartphone,
@@ -67,6 +68,7 @@ const SECTIONS: NavSection[] = [
     title: "Marketing",
     items: [
       { href: "/admin/hero-slides", label: "Home Carousel", icon: GalleryHorizontal },
+      { href: "/admin/gallery", label: "Shop Gallery", icon: LayoutGrid },
       { href: "/admin/offers", label: "Offers & Banners", icon: Megaphone },
       { href: "/admin/blog", label: "Blog & Reviews", icon: FileText },
       { href: "/admin/coupons", label: "Coupons", icon: Ticket },

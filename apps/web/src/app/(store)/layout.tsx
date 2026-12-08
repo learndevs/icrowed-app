@@ -7,6 +7,9 @@ import { queryStorefront } from "@/lib/storefront-query";
 import { SITE_NAME, absoluteUrl, buildIconsMetadata } from "@/lib/seo";
 import { ReactNode } from "react";
 import SnowEffect from "@/components/layout/SnowEffect";
+import WhatsAppButton from "@/components/layout/WhatsAppButton";
+import SpinGame from "@/components/layout/SpinGame";
+import { whatsappDigits } from "@/lib/spin-game";
 
 /** ISR: cache footer contact + shell for 60s (Next.js requires a literal here). */
 export const revalidate = 60;
@@ -32,16 +35,17 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function StoreLayout({ children }: { children: ReactNode }) {
   const contactInfo = await getStorefrontContactInfoSafe();
-  const snow = await queryStorefront("store-snow", () => getOrCreateStoreSettings())
-    .then((s) => s.christmasEffect)
-    .catch(() => false);
+  const settings = await queryStorefront("store-extras", () => getOrCreateStoreSettings()).catch(() => null);
+  const whatsapp = settings?.whatsappEnabled ? whatsappDigits(settings.whatsappNumber) : "";
 
   return (
     <>
-      {snow && <SnowEffect />}
+      {settings?.christmasEffect && <SnowEffect />}
       <Header />
       <main className="flex-1 min-h-0">{children}</main>
       <Footer contactInfo={contactInfo} />
+      {whatsapp && <WhatsAppButton number={whatsapp} storeName={settings?.storeName || "iCrowd"} />}
+      {settings?.spinGameEnabled && <SpinGame hideAfterPlay={settings.spinHideAfterPlay} />}
     </>
   );
 }

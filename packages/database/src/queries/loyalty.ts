@@ -355,6 +355,20 @@ export async function adjustLoyaltyPoints(args: {
   });
 }
 
+/** Bonus points (e.g. game prize). Call inside the caller's transaction. */
+export async function addBonusPoints(
+  tx: DbExecutor,
+  args: { userId: string; points: number; note: string },
+) {
+  await applyEntry(tx, {
+    userId: args.userId,
+    type: "bonus",
+    points: args.points,
+    lifetimeDelta: args.points,
+    note: args.note,
+  });
+}
+
 // ─── Read models ──────────────────────────────────────────────────────────────
 export async function getLoyaltySummary(userId: string) {
   const [settings, tiers] = await Promise.all([getLoyaltySettings(), listLoyaltyTiers()]);

@@ -41,6 +41,11 @@ export async function PUT(req: NextRequest) {
       "contactPage",
       "christmasEffect",
       "heroBgColor",
+      "whatsappEnabled",
+      "whatsappNumber",
+      "spinGameEnabled",
+      "spinHideAfterPlay",
+      "galleryEnabled",
     ];
     for (const k of allowed) {
       if (k in body) safe[k] = body[k];
@@ -48,6 +53,16 @@ export async function PUT(req: NextRequest) {
     // Rendered into an inline style on the home page: only accept #rrggbb.
     if ("heroBgColor" in safe && !/^#[0-9a-f]{6}$/i.test(String(safe.heroBgColor))) {
       return NextResponse.json({ error: "heroBgColor must be a #rrggbb colour" }, { status: 400 });
+    }
+    if ("whatsappNumber" in safe) {
+      const n = String(safe.whatsappNumber ?? "").trim();
+      if (n && !/^\+?[\d\s-]{9,20}$/.test(n)) {
+        return NextResponse.json({ error: "WhatsApp number should look like 077 123 4567" }, { status: 400 });
+      }
+      safe.whatsappNumber = n || null;
+    }
+    if (safe.whatsappEnabled && !(safe.whatsappNumber ?? before.whatsappNumber)) {
+      return NextResponse.json({ error: "Add a WhatsApp number before turning the button on" }, { status: 400 });
     }
     if ("taxRatePercent" in safe && safe.taxRatePercent != null) {
       safe.taxRatePercent = String(safe.taxRatePercent);
