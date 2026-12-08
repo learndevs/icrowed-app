@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { AuthShell, authInputClass } from "@/components/auth/AuthShell";
 import { authClient } from "@/lib/auth-client";
 import { GoogleButton, OrDivider } from "@/components/auth/GoogleButton";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent } from "@/components/ui/Card";
-import { Eye, EyeOff, Smartphone } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { Suspense } from "react";
 
 function LoginForm() {
@@ -58,11 +58,10 @@ function LoginForm() {
   }
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardContent className="space-y-5">
-        <div className="text-center">
-          <h1 className="text-xl font-bold">Welcome back</h1>
-          <p className="text-sm text-[var(--muted)] mt-1">Sign in to your iCrowd account</p>
+    <div className="space-y-5">
+        <div>
+          <h1 className="text-3xl font-black tracking-tight text-zinc-900">Welcome back</h1>
+          <p className="text-sm text-zinc-500 mt-2">Sign in to your iCrowd account</p>
         </div>
 
         {error && (
@@ -76,7 +75,7 @@ function LoginForm() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1">Email</label>
+            <label className="block text-sm font-medium text-zinc-700 mb-1.5">Email</label>
             <input
               type="email"
               required
@@ -84,12 +83,12 @@ function LoginForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full h-10 px-3 rounded-lg border border-[var(--border)] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+              className={authInputClass}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">Password</label>
+            <label className="block text-sm font-medium text-zinc-700 mb-1.5">Password</label>
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
@@ -98,12 +97,12 @@ function LoginForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full h-10 px-3 pr-10 rounded-lg border border-[var(--border)] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+                className={`${authInputClass} pr-11`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--foreground)]"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-[var(--foreground)]"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -116,7 +115,7 @@ function LoginForm() {
             </Link>
           </div>
 
-          <Button type="submit" className="w-full" size="lg" disabled={loading}>
+          <Button type="submit" className="auth-btn w-full" size="lg" disabled={loading}>
             {loading ? "Signing in…" : "Sign In"}
           </Button>
         </form>
@@ -130,23 +129,16 @@ function LoginForm() {
             Sign up
           </Link>
         </p>
-      </CardContent>
-    </Card>
+      </div>
   );
 }
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--surface)] px-4 py-12">
-      <Link href="/" className="flex items-center gap-2 font-bold text-xl mb-8">
-        <div className="w-8 h-8 rounded-lg bg-[var(--color-primary)] flex items-center justify-center">
-          <Smartphone className="w-4 h-4 text-white" />
-        </div>
-        iCrowd
-      </Link>
+    <AuthShell>
       <Suspense>
         <LoginForm />
       </Suspense>
-    </div>
+    </AuthShell>
   );
 }

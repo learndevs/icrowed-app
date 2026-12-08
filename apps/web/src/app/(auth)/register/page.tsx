@@ -3,11 +3,11 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { AuthShell, authInputClass } from "@/components/auth/AuthShell";
 import { authClient } from "@/lib/auth-client";
 import { GoogleButton, OrDivider } from "@/components/auth/GoogleButton";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent } from "@/components/ui/Card";
-import { Eye, EyeOff, Smartphone } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { Suspense } from "react";
 
 function RegisterForm() {
@@ -53,8 +53,7 @@ function RegisterForm() {
 
   if (success) {
     return (
-      <Card className="w-full max-w-sm">
-        <CardContent className="space-y-4 text-center">
+      <div className="space-y-4 text-center">
           <div className="w-14 h-14 rounded-full bg-green-50 flex items-center justify-center mx-auto">
             <span className="text-2xl">✉️</span>
           </div>
@@ -65,17 +64,15 @@ function RegisterForm() {
           <Link href="/login" className="block">
             <Button variant="outline" className="w-full">Back to Login</Button>
           </Link>
-        </CardContent>
-      </Card>
+        </div>
     );
   }
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardContent className="space-y-5">
-        <div className="text-center">
-          <h1 className="text-xl font-bold">Create account</h1>
-          <p className="text-sm text-[var(--muted)] mt-1">Join iCrowd to start shopping</p>
+    <div className="space-y-5">
+        <div>
+          <h1 className="text-3xl font-black tracking-tight text-zinc-900">Create account</h1>
+          <p className="text-sm text-zinc-500 mt-2">Join iCrowd to start shopping</p>
         </div>
 
         {error && (
@@ -89,7 +86,7 @@ function RegisterForm() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1">Full Name</label>
+            <label className="block text-sm font-medium text-zinc-700 mb-1.5">Full Name</label>
             <input
               type="text"
               required
@@ -97,12 +94,12 @@ function RegisterForm() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Jone Doe"
-              className="w-full h-10 px-3 rounded-lg border border-[var(--border)] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+              className={authInputClass}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">Email</label>
+            <label className="block text-sm font-medium text-zinc-700 mb-1.5">Email</label>
             <input
               type="email"
               required
@@ -110,24 +107,24 @@ function RegisterForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full h-10 px-3 rounded-lg border border-[var(--border)] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+              className={authInputClass}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">Phone (optional)</label>
+            <label className="block text-sm font-medium text-zinc-700 mb-1.5">Phone (optional)</label>
             <input
               type="tel"
               autoComplete="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+94 77 123 4567"
-              className="w-full h-10 px-3 rounded-lg border border-[var(--border)] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+              className={authInputClass}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">Password</label>
+            <label className="block text-sm font-medium text-zinc-700 mb-1.5">Password</label>
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
@@ -136,19 +133,19 @@ function RegisterForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Min. 8 characters"
-                className="w-full h-10 px-3 pr-10 rounded-lg border border-[var(--border)] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+                className={`${authInputClass} pr-11`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--foreground)]"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-[var(--foreground)]"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
           </div>
 
-          <Button type="submit" className="w-full" size="lg" disabled={loading}>
+          <Button type="submit" className="auth-btn w-full" size="lg" disabled={loading}>
             {loading ? "Creating account…" : "Create Account"}
           </Button>
         </form>
@@ -162,23 +159,16 @@ function RegisterForm() {
             Sign in
           </Link>
         </p>
-      </CardContent>
-    </Card>
+      </div>
   );
 }
 
 export default function RegisterPage() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-surface px-4 py-12">
-      <Link href="/" className="flex items-center gap-2 font-bold text-xl mb-8">
-        <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-          <Smartphone className="w-4 h-4 text-white" />
-        </div>
-        iCrowd
-      </Link>
+    <AuthShell>
       <Suspense>
         <RegisterForm />
       </Suspense>
-    </div>
+    </AuthShell>
   );
 }
