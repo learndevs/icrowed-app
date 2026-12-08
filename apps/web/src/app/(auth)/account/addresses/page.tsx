@@ -278,7 +278,7 @@ export default function AddressesPage() {
         {showAdd && (
           <div className="acct-glass p-6 sm:p-8">
             <h3 className="font-bold text-neutral-900 text-base mb-5 flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-neutral-900 flex items-center justify-center">
+              <span className="w-6 h-6 rounded-lg bg-[#0c4a6e] flex items-center justify-center">
                 <MapPin className="w-3.5 h-3.5 text-sky-300" />
               </span>
               New Address
@@ -349,7 +349,7 @@ export default function AddressesPage() {
                     {/* Card header: label + badge + actions */}
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center gap-2">
-                        <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${a.isDefault ? "bg-neutral-900 text-sky-300" : "bg-black/5 text-neutral-400"}`}>
+                        <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${a.isDefault ? "bg-[#0c4a6e] text-white" : "bg-black/5 text-neutral-400"}`}>
                           <MapPin className="w-4 h-4" />
                         </div>
                         <span className="font-bold text-sm text-neutral-900">{a.label}</span>

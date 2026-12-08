@@ -39,9 +39,15 @@ export async function PUT(req: NextRequest) {
       "policies",
       "bankDetails",
       "contactPage",
+      "christmasEffect",
+      "heroBgColor",
     ];
     for (const k of allowed) {
       if (k in body) safe[k] = body[k];
+    }
+    // Rendered into an inline style on the home page: only accept #rrggbb.
+    if ("heroBgColor" in safe && !/^#[0-9a-f]{6}$/i.test(String(safe.heroBgColor))) {
+      return NextResponse.json({ error: "heroBgColor must be a #rrggbb colour" }, { status: 400 });
     }
     if ("taxRatePercent" in safe && safe.taxRatePercent != null) {
       safe.taxRatePercent = String(safe.taxRatePercent);

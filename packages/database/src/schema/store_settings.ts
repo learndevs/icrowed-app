@@ -45,5 +45,11 @@ export const storeSettings = pgTable("store_settings", {
   /** Contact page content { heading, subtitle, phone2 } */
   contactPage: jsonb("contact_page"),
 
+  /** Seasonal snow animation on the storefront */
+  christmasEffect: boolean("christmas_effect").notNull().default(false),
+
+  /** Background colour of the band around the home page carousel */
+  heroBgColor: varchar("hero_bg_color", { length: 7 }).notNull().default("#ffffff"),
+
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

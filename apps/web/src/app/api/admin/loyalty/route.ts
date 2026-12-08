@@ -70,7 +70,7 @@ export async function PUT(req: NextRequest) {
       entityType: "loyalty",
       entityId: "settings",
       action: "update",
-      summary: "iAxis loyalty settings updated",
+      summary: "Crowd loyalty settings updated",
       before: before as unknown as Record<string, unknown>,
       after: { ...settings, tiers: tiers.map((t) => t.name) } as unknown as Record<string, unknown>,
     });

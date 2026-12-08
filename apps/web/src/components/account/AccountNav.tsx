@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 const LINKS = [
   { href: "/account", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/account/orders", label: "Orders", icon: Package },
-  { href: "/wishlist", label: "Wishlist", icon: Heart },
+  { href: "/account/wishlist", label: "Wishlist", icon: Heart },
   { href: "/account/profile", label: "Profile", icon: User },
   { href: "/account/addresses", label: "Addresses", icon: MapPin },
 ];
@@ -51,7 +51,7 @@ export function AccountNav({
       <aside className="hidden lg:block">
         <div className="acct-glass sticky top-24 p-5">
           <div className="flex items-center gap-3 pb-5 border-b border-black/5">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-neutral-900 to-[var(--brand-700)] text-white font-black flex items-center justify-center shadow-lg shadow-sky-900/20">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0c4a6e] to-[var(--brand-700)] text-white font-black flex items-center justify-center shadow-lg shadow-sky-900/20">
               {initials}
             </div>
             <div className="min-w-0">
@@ -73,7 +73,7 @@ export function AccountNav({
                   className={cn(
                     "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all",
                     active
-                      ? "bg-neutral-900 text-white shadow-md shadow-black/10"
+                      ? "bg-[#0c4a6e] text-white shadow-md shadow-sky-900/20"
                       : "text-neutral-600 hover:bg-sky-50/80 hover:text-[var(--brand-700)]",
                   )}
                 >
@@ -107,7 +107,7 @@ export function AccountNav({
               href={href}
               className={cn(
                 "shrink-0 flex items-center gap-2 rounded-full px-4 h-10 text-sm font-semibold transition-all",
-                active ? "bg-neutral-900 text-white" : "text-neutral-600 hover:text-[var(--brand-700)]",
+                active ? "bg-[#0c4a6e] text-white" : "text-neutral-600 hover:text-[var(--brand-700)]",
               )}
             >
               <Icon className="w-4 h-4" />

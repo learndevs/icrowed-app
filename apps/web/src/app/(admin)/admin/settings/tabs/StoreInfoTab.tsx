@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { Switch } from "@/components/ui/Switch";
 import { FormField } from "@/components/ui/FormField";
 
 type Initial = {
@@ -18,6 +19,7 @@ type Initial = {
   logoUrl: string | null;
   faviconUrl: string | null;
   socialLinks: unknown;
+  christmasEffect: boolean;
 };
 
 export function StoreInfoTab({ initial }: { initial: Initial }) {
@@ -41,6 +43,7 @@ export function StoreInfoTab({ initial }: { initial: Initial }) {
     tiktok: social.tiktok ?? "",
     youtube: social.youtube ?? "",
   });
+  const [christmas, setChristmas] = useState(Boolean(initial.christmasEffect));
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -55,7 +58,7 @@ export function StoreInfoTab({ initial }: { initial: Initial }) {
       const res = await fetch("/api/admin/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, socialLinks: socials }),
+        body: JSON.stringify({ ...form, socialLinks: socials, christmasEffect: christmas }),
       });
       if (!res.ok) throw new Error((await res.json())?.error ?? "Failed");
       setMsg("Saved.");
@@ -162,6 +165,15 @@ export function StoreInfoTab({ initial }: { initial: Initial }) {
               </FormField>
             )
           )}
+        </div>
+
+        <div className="pt-4 border-t border-[var(--border)]">
+          <Switch
+            checked={christmas}
+            onChange={setChristmas}
+            label="Christmas snow effect"
+            description="Shows falling snow on the storefront. Changes appear within about a minute."
+          />
         </div>
 
         <div className="flex items-center gap-3 pt-4 border-t border-[var(--border)]">

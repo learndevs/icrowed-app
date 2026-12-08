@@ -10,6 +10,7 @@ import {
   ShoppingBag,
   BarChart3,
   Megaphone,
+  GalleryHorizontal,
   Ticket,
   Settings,
   Smartphone,
@@ -65,10 +66,11 @@ const SECTIONS: NavSection[] = [
   {
     title: "Marketing",
     items: [
+      { href: "/admin/hero-slides", label: "Home Carousel", icon: GalleryHorizontal },
       { href: "/admin/offers", label: "Offers & Banners", icon: Megaphone },
       { href: "/admin/blog", label: "Blog & Reviews", icon: FileText },
       { href: "/admin/coupons", label: "Coupons", icon: Ticket },
-      { href: "/admin/loyalty", label: "iAxis Loyalty", icon: Gem },
+      { href: "/admin/loyalty", label: "Crowd Loyalty", icon: Gem },
       { href: "/admin/email-templates", label: "Email Templates", icon: Mail },
     ],
   },

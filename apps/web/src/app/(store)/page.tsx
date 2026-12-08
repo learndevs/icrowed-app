@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { HomeHero } from "@/components/home/HomeHero";
+import { HomeHeroCarousel } from "@/components/home/HomeHeroCarousel";
 import { CategoryShowcaseCards } from "@/components/home/CategoryShowcaseCards";
 import { TopSellingProductsSection } from "@/components/home/TopSellingProductsSection";
 import { HomeReviewsSection } from "@/components/home/HomeReviewsSection";
@@ -9,6 +10,7 @@ import {
   getOrCreateStoreSettings,
   ensureDefaultStoreLocations,
 } from "@icrowd/database";
+import { getActiveHeroSlides } from "@icrowd/database/queries";
 import { formatAddress } from "@/lib/contact-page";
 import { getStorefrontContactInfoSafe } from "@/lib/contact-page.server";
 import { queryStorefront } from "@/lib/storefront-query";
@@ -34,13 +36,15 @@ export const metadata: Metadata = buildPageMetadata({
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default async function HomePage() {
-  const [settings, contactInfo, locations] = await Promise.all([
+  const [settings, contactInfo, locations, heroSlides] = await Promise.all([
     queryStorefront("home-org", () => getOrCreateStoreSettings()).catch(() => null),
     getStorefrontContactInfoSafe(),
     queryStorefront("home-locations", async () => {
       await ensureDefaultStoreLocations().catch(() => null);
       return getActiveStoreLocations();
     }).catch(() => []),
+    // Carousel is optional: on DB failure the page still renders without it.
+    queryStorefront("home-hero-slides", () => getActiveHeroSlides()).catch(() => []),
   ]);
 
   const storeName = settings?.storeName?.trim() || "iCrowd";
@@ -138,7 +142,15 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(graphJsonLd) }}
       />
-      <HomeHero />
+      {heroSlides.length > 0 && (
+        <section style={{ backgroundColor: settings?.heroBgColor || "#ffffff" }}>
+          <div className="max-w-[1400px] mx-auto sm:px-5 lg:px-8 sm:py-5">
+            <HomeHeroCarousel slides={heroSlides} />
+          </div>
+        </section>
+      )}
+
+      <HomeHero flushTop={heroSlides.length > 0} />
 
       <CategoryShowcaseCards />
 

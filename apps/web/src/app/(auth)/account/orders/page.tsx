@@ -154,7 +154,7 @@ export default function AccountOrdersPage() {
           <p className="text-sm text-red-600 mb-4">{error}</p>
           <Link
             href="/login?next=/account/orders"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-neutral-900 text-white text-sm font-bold hover:bg-[var(--brand-600)] transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0c4a6e] text-white text-sm font-bold hover:bg-[var(--brand-600)] transition-colors"
           >
             Sign in to view orders
           </Link>
@@ -170,7 +170,7 @@ export default function AccountOrdersPage() {
           </p>
           <Link
             href="/products"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-neutral-900 text-white text-sm font-bold hover:bg-[var(--brand-600)] transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0c4a6e] text-white text-sm font-bold hover:bg-[var(--brand-600)] transition-colors"
           >
             Start shopping <ArrowRight className="w-4 h-4" />
           </Link>
@@ -191,7 +191,7 @@ export default function AccountOrdersPage() {
                   onClick={() => toggleExpand(order.id)}
                   aria-expanded={isOpen}
                 >
-                  <div className="w-11 h-11 rounded-2xl bg-neutral-900 flex items-center justify-center shrink-0">
+                  <div className="w-11 h-11 rounded-2xl bg-[#0c4a6e] flex items-center justify-center shrink-0">
                     <StatusIcon className="w-5 h-5 text-sky-300" />
                   </div>
 
@@ -271,7 +271,7 @@ export default function AccountOrdersPage() {
                       {["delivered", "cancelled", "refunded"].includes(order.status) && (
                         <button
                           onClick={() => handleReorder(order)}
-                          className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-900 hover:bg-[var(--brand-600)] text-white text-xs font-bold transition-colors"
+                          className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0c4a6e] hover:bg-[var(--brand-600)] text-white text-xs font-bold transition-colors"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           Reorder

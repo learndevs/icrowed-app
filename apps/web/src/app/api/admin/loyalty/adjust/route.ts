@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
     entityType: "loyalty",
     entityId: userId,
     action: "update",
-    summary: `Adjusted iAxis points by ${delta}: ${note.trim()}`,
+    summary: `Adjusted Crowd points by ${delta}: ${note.trim()}`,
   });
 
   const summary = await getLoyaltySummary(userId);

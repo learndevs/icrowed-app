@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
 
     if (Number(pointsToRedeem) > 0 && !userId) {
       return NextResponse.json(
-        { error: "Sign in to redeem iAxis points" },
+        { error: "Sign in to redeem Crowd points" },
         { status: 401 },
       );
     }

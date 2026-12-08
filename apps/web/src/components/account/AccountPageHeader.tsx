@@ -18,7 +18,7 @@ export function AccountPageHeader({
     <div className="flex items-end justify-between gap-4 mb-6 acct-rise">
       <div>
         <div className="flex items-center gap-2 mb-2">
-          <span className="w-7 h-7 rounded-lg bg-neutral-900 flex items-center justify-center">
+          <span className="w-7 h-7 rounded-lg bg-[#0c4a6e] flex items-center justify-center">
             <Icon className="w-3.5 h-3.5 text-sky-300" />
           </span>
           <span className="text-[11px] font-extrabold tracking-[0.16em] text-[var(--brand-600)] uppercase">

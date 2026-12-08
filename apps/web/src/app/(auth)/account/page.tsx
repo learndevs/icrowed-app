@@ -56,7 +56,7 @@ export default async function AccountPage() {
 
   const stats = [
     { href: "/account/orders", label: "Orders", value: orderCount.n, icon: Package },
-    { href: "/wishlist", label: "Wishlist", value: wishCount.n, icon: Heart },
+    { href: "/account/wishlist", label: "Wishlist", value: wishCount.n, icon: Heart },
     { href: "/account/addresses", label: "Addresses", value: "Manage", icon: MapPin },
     { href: "/account/profile", label: "Profile", value: "Edit", icon: User },
   ];
@@ -75,22 +75,22 @@ export default async function AccountPage() {
 
       {/* Loyalty hero */}
       {loyalty.settings.enabled && (
-        <section className="acct-glass-dark p-6 sm:p-8 acct-rise" style={{ animationDelay: "60ms" }}>
+        <section className="acct-glass-pearl p-6 sm:p-8 acct-rise" style={{ animationDelay: "60ms" }}>
           <div className="relative z-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <span className="w-8 h-8 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center backdrop-blur">
-                  <Award className="w-4 h-4 text-sky-300" />
+                <span className="w-8 h-8 rounded-xl bg-white border border-sky-200 flex items-center justify-center shadow-sm">
+                  <Award className="w-4 h-4 text-[var(--brand-600)]" />
                 </span>
-                <span className="text-[11px] font-extrabold tracking-[0.16em] uppercase text-sky-200">
+                <span className="text-[11px] font-extrabold tracking-[0.16em] uppercase text-[var(--brand-700)]">
                   {LOYALTY_NAME} · {loyalty.tier?.name ?? "Member"}
                 </span>
               </div>
               <p className="text-5xl sm:text-6xl font-black tracking-tight leading-none">
                 {loyalty.balance.toLocaleString()}
-                <span className="text-base font-semibold text-sky-200/80 ml-2">{LOYALTY_POINTS}</span>
+                <span className="text-base font-semibold text-[var(--brand-700)]/80 ml-2">{LOYALTY_POINTS}</span>
               </p>
-              <p className="text-sm text-white/60 mt-3">
+              <p className="text-sm text-neutral-600 mt-3">
                 Worth {formatPrice(loyalty.balance * Number(loyalty.settings.pointValue))} off your next order
               </p>
             </div>
@@ -98,29 +98,29 @@ export default async function AccountPage() {
             <div className="sm:w-64">
               {loyalty.nextTier ? (
                 <>
-                  <div className="flex justify-between text-xs text-white/70 mb-2">
+                  <div className="flex justify-between text-xs text-neutral-600 mb-2">
                     <span>{loyalty.tier?.name ?? "Member"}</span>
                     <span>{loyalty.nextTier.name}</span>
                   </div>
-                  <div className="h-2 rounded-full bg-white/15 overflow-hidden">
+                  <div className="h-2 rounded-full bg-sky-200/60 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-sky-400 to-white"
+                      className="h-full rounded-full bg-gradient-to-r from-[var(--brand-600)] to-violet-600"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
-                  <p className="text-xs text-white/60 mt-2">
+                  <p className="text-xs text-neutral-600 mt-2">
                     Spend {formatPrice(loyalty.spendToNextTier)} more to reach {loyalty.nextTier.name}
                   </p>
                 </>
               ) : (
-                <p className="text-sm text-sky-200 flex items-center gap-2">
+                <p className="text-sm text-[var(--brand-700)] flex items-center gap-2">
                   <Sparkles className="w-4 h-4" /> You&apos;re at the highest tier
                 </p>
               )}
             </div>
           </div>
 
-          <p className="relative z-10 text-xs text-white/50 mt-6 pt-5 border-t border-white/10">
+          <p className="relative z-10 text-xs text-neutral-500 mt-6 pt-5 border-t border-sky-200/70">
             Earn {+(Number(loyalty.settings.earnRate) * 100).toFixed(2)}% back in {LOYALTY_NAME} points on orders of{" "}
             {formatPrice(Number(loyalty.settings.earnThreshold))} or more, credited when your order is delivered.
           </p>
@@ -136,7 +136,7 @@ export default async function AccountPage() {
             className="acct-glass acct-glass-hover p-5 group acct-rise"
             style={{ animationDelay: `${120 + i * 50}ms` }}
           >
-            <span className="w-10 h-10 rounded-xl bg-neutral-900 flex items-center justify-center mb-4 group-hover:bg-[var(--brand-600)] transition-colors">
+            <span className="w-10 h-10 rounded-xl bg-[#0c4a6e] flex items-center justify-center mb-4 group-hover:bg-[var(--brand-600)] transition-colors">
               <Icon className="w-5 h-5 text-white" />
             </span>
             <p className="text-2xl font-black text-neutral-900 leading-none">{value}</p>
@@ -166,7 +166,7 @@ export default async function AccountPage() {
               <p className="text-sm text-neutral-500 mb-4">You haven&apos;t placed an order yet.</p>
               <Link
                 href="/products"
-                className="inline-flex items-center gap-2 rounded-full bg-neutral-900 text-white text-sm font-bold px-5 py-2.5 hover:bg-[var(--brand-600)] transition-colors"
+                className="inline-flex items-center gap-2 rounded-full bg-[#0c4a6e] text-white text-sm font-bold px-5 py-2.5 hover:bg-[var(--brand-600)] transition-colors"
               >
                 Start shopping <ArrowRight className="w-4 h-4" />
               </Link>

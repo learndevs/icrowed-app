@@ -20,3 +20,4 @@ export * from "./store_locations";
 export * from "./notifications";
 export * from "./blog_posts";
 export * from "./loyalty";
+export * from "./hero_slides";

@@ -349,6 +349,24 @@ body {
   filter: blur(30px);
   pointer-events: none;
 }
+.acct-glass-pearl {
+  position: relative;
+  overflow: hidden;
+  color: #0f172a;
+  background: linear-gradient(135deg, #ffffff 0%, #e0f2fe 100%);
+  border: 1px solid rgba(2, 132, 199, 0.18);
+  border-radius: 28px;
+  box-shadow: 0 24px 60px -24px rgba(2, 132, 199, 0.35);
+}
+.acct-glass-pearl::after {
+  content: "";
+  position: absolute;
+  width: 20rem; height: 20rem; right: -6rem; top: -8rem;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.18), rgba(124, 58, 237, 0) 70%);
+  filter: blur(30px);
+  pointer-events: none;
+}
 .acct-input {
   width: 100%;
   height: 2.75rem;
@@ -378,7 +396,7 @@ body {
 .acct-chip-neutral { background: rgba(15, 23, 42, 0.05); color: #404040; border-color: rgba(15, 23, 42, 0.08); }
 .acct-chip-blue    { background: var(--brand-100); color: var(--brand-800); border-color: var(--brand-200); }
 .acct-chip-solid   { background: var(--brand-600); color: #fff; }
-.acct-chip-dark    { background: #0a0a0a; color: #fff; }
+.acct-chip-dark    { background: #0c4a6e; color: #fff; }
 .acct-chip-outline { background: transparent; color: #111; border-color: rgba(15, 23, 42, 0.25); }
 @keyframes acct-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 .acct-rise { animation: acct-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -390,4 +408,17 @@ body {
     radial-gradient(ellipse 80% 50% at 50% -10%, rgba(243, 244, 246, 0.9) 0%, transparent 55%),
     linear-gradient(180deg, #ffffff 0%, #fafafa 50%, #f3f4f6 100%);
   min-height: 100vh;
+}
+
+/* ── Home hero carousel ── */
+@keyframes hero-in-img { from { opacity: 0; transform: translateX(48px) rotate(3deg) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes hero-in-text { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes hero-in-fade { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+@keyframes hero-progress { from { width: 0; } to { width: 100%; } }
+.hero-in-img { animation: hero-in-img 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-in-text { animation: hero-in-text 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both; }
+.hero-in-fade { animation: hero-in-fade 0.9s ease-out both; }
+.hero-progress { width: 0; animation-name: hero-progress; animation-timing-function: linear; animation-fill-mode: forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-in-img, .hero-in-text, .hero-in-fade { animation: none; }
 }

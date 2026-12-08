@@ -121,10 +121,11 @@ function DroneHero() {
 }
 
 /** ─── Exported hero wrapper ────────────────────────────────────────────────── */
-export function HomeHero() {
+/** flushTop: drop the top padding when the carousel band sits directly above. */
+export function HomeHero({ flushTop = false }: { flushTop?: boolean }) {
   return (
     <section className="sm:bg-gradient-to-b sm:from-white sm:to-sky-100">
-      <div className="flex flex-col gap-0 sm:gap-4 sm:px-5 sm:pt-5 sm:pb-6 lg:px-8 max-w-[1400px] lg:mx-auto">
+      <div className={`flex flex-col gap-0 sm:gap-4 sm:px-5 ${flushTop ? "" : "sm:pt-5"} sm:pb-6 lg:px-8 max-w-[1400px] lg:mx-auto`}>
         <PhoneHero />
         <DroneHero />
       </div>

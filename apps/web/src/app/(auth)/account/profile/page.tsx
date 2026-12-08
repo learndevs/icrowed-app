@@ -91,7 +91,7 @@ export default function ProfilePage() {
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           {/* Identity */}
           <div className="acct-glass p-6 flex flex-col items-center text-center acct-rise">
-            <div className="w-24 h-24 rounded-[28px] bg-gradient-to-br from-neutral-900 to-[var(--brand-600)] flex items-center justify-center shadow-xl shadow-sky-900/20 mb-4">
+            <div className="w-24 h-24 rounded-[28px] bg-gradient-to-br from-[#0c4a6e] to-[var(--brand-600)] flex items-center justify-center shadow-xl shadow-sky-900/20 mb-4">
               {profile.fullName || profile.email ? (
                 <span className="text-white font-black text-3xl">{initials}</span>
               ) : (
