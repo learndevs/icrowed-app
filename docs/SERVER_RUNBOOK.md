@@ -116,6 +116,7 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f <file>
 | 26 | `drizzle/0012_price_pages.sql` | Configurable "price in Sri Lanka" pages (`price_pages` table) with 16 starter pages. Re-running never overwrites admin edits. |
 | 27 | `drizzle/0013_price_guides_home.sql` | Home page "Price guides" section: card image, "Show on home" per page, and the section on/off switch. |
 | 28 | `drizzle/0014_spin_odds.sql` | Spin & Win odds (no win / 200 pts / free delivery / 500 pts) set in Admin → Settings. Default 60/20/10/10. |
+| 29 | `drizzle/0015_two_factor.sql` | Two-step verification (authenticator app) for admin/operator accounts. **Deploy the new code in the same step:** without the column, every login fails. |
 
 To check that the newest migrations are in:
 
@@ -249,3 +250,19 @@ If you see a login you don't recognise, rotate every secret in `apps/web/.env`:
 - the Stripe keys and webhook secret
 - the Google OAuth secret
 - the Resend key
+
+## Admin two-step verification (authenticator app)
+
+Every admin/operator account must set up an authenticator app (`/admin/two-factor-setup`) before the admin opens. Sign-in is password → 6-digit code; admin access lasts 12 hours, then both are needed again. Google sign-in is refused for staff accounts.
+
+**A staff member lost their phone and their backup codes.** Reset their 2FA on the server; at the next sign-in they set it up again:
+
+```bash
+psql "$DATABASE_URL" <<'SQL'
+DELETE FROM auth_two_factors WHERE user_id = (SELECT id FROM profiles WHERE email = 'staff@example.com');
+UPDATE profiles SET two_factor_enabled = false WHERE email = 'staff@example.com';
+DELETE FROM auth_sessions WHERE user_id = (SELECT id FROM profiles WHERE email = 'staff@example.com');
+SQL
+```
+
+Only do this after confirming who is asking (phone call / in person): it turns the account back into password-only until they set it up again.

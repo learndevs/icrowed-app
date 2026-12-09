@@ -3,6 +3,7 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import { twoFactor } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
 import {
   db,
@@ -10,9 +11,11 @@ import {
   authSessions,
   authAccounts,
   authVerifications,
+  authTwoFactors,
 } from "@icrowd/database";
 import { sendEmail } from "@/lib/email";
 import { baseTemplate, button } from "@/lib/email-templates/base";
+import { isStaffCodeSignIn, isStaffRole, staffSessionAllowed } from "@/lib/staff-2fa";
 
 const baseURL =
   process.env.BETTER_AUTH_URL?.trim() ||
@@ -44,6 +47,28 @@ function authEmail(opts: { to: string; subject: string; heading: string; body: s
     .catch((err) => console.error("[auth email]", err));
 }
 
+/** Tells a staff member their admin account was just signed in to, so a stranger's sign-in gets noticed. */
+function staffSignInAlert(to: string, ip: string | null, userAgent: string | null) {
+  const when = new Date().toLocaleString("en-GB", { timeZone: "Asia/Colombo", dateStyle: "medium", timeStyle: "short" });
+  const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  void sendEmail({
+    to,
+    subject: "New sign-in to iCrowd admin",
+    html: baseTemplate(`
+      <h1 style="margin:0 0 12px;color:#111827;font-size:22px;font-weight:700;">New admin sign-in</h1>
+      <p style="margin:0 0 16px;color:#6b7280;font-size:15px;">Your iCrowd admin account was just signed in to with your authenticator code.</p>
+      <p style="margin:0 0 4px;color:#374151;font-size:14px;"><strong>When:</strong> ${esc(when)} (Sri Lanka time)</p>
+      <p style="margin:0 0 4px;color:#374151;font-size:14px;"><strong>IP address:</strong> ${esc(ip ?? "unknown")}</p>
+      <p style="margin:0 0 20px;color:#374151;font-size:14px;"><strong>Device:</strong> ${esc((userAgent ?? "unknown").slice(0, 160))}</p>
+      <p style="margin:0;color:#b91c1c;font-size:14px;">Not you? Change your password straight away and tell the store owner.</p>
+    `),
+  })
+    .then((r) => {
+      if (!r.ok) console.error("[staff sign-in alert]", r.error);
+    })
+    .catch((err) => console.error("[staff sign-in alert]", err));
+}
+
 export const auth = betterAuth({
   baseURL,
   secret: process.env.BETTER_AUTH_SECRET,
@@ -54,6 +79,7 @@ export const auth = betterAuth({
       session: authSessions,
       account: authAccounts,
       verification: authVerifications,
+      twoFactor: authTwoFactors,
     },
   }),
   advanced: {
@@ -112,18 +138,35 @@ export const auth = betterAuth({
   databaseHooks: {
     session: {
       create: {
-        before: async (session) => {
+        before: async (session, ctx) => {
           const [u] = await db
-            .select({ isActive: profiles.isActive })
+            .select({ isActive: profiles.isActive, role: profiles.role })
             .from(profiles)
             .where(eq(profiles.id, session.userId));
           if (u && !u.isActive) return false;
+          if (u && isStaffRole(u.role)) {
+            // Staff may only sign in through password + authenticator code (Google sign-in etc. would skip the code).
+            if (!staffSessionAllowed(ctx?.path)) return false;
+          }
           return { data: session };
+        },
+        after: async (session, ctx) => {
+          if (!isStaffCodeSignIn(ctx?.path)) return;
+          const [u] = await db
+            .select({ email: profiles.email, role: profiles.role })
+            .from(profiles)
+            .where(eq(profiles.id, session.userId));
+          if (!u || !isStaffRole(u.role)) return;
+          staffSignInAlert(u.email, session.ipAddress ?? null, session.userAgent ?? null);
         },
       },
     },
   },
-  plugins: [nextCookies()],
+  plugins: [
+    // Authenticator-app codes. Only staff are made to set it up (see admin-auth.ts); 5 wrong codes end the attempt.
+    twoFactor({ issuer: "iCrowd Admin" }),
+    nextCookies(),
+  ],
 });
 
 export const googleAuthEnabled = googleConfigured;

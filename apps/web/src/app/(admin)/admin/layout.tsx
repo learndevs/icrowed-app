@@ -11,9 +11,10 @@ import { AdminHeader } from "./AdminHeader";
 import { getStaffFromSession } from "@/lib/admin-auth";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  const staff = await getStaffFromSession();
+  const staff = await getStaffFromSession({ allowWithout2fa: true });
 
   if (!staff) redirect("/admin/login?next=/admin");
+  if (!staff.twoFactorEnabled) redirect("/admin/two-factor-setup");
 
   if (staff.role !== "admin") redirect("/admin/login?next=/admin");
 

@@ -6,6 +6,7 @@ import {
   timestamp,
   uuid,
   index,
+  integer,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { userRoleEnum } from "./enums";
@@ -22,6 +23,8 @@ export const profiles = pgTable("profiles", {
   avatarUrl: text("avatar_url"),
   role: userRoleEnum("role").default("customer").notNull(),
   isActive: boolean("is_active").default(true).notNull(),
+  /** Better Auth two-factor plugin: true once an authenticator app is confirmed. Required for staff. */
+  twoFactorEnabled: boolean("two_factor_enabled").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -65,6 +68,23 @@ export const authAccounts = pgTable(
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
   (t) => [index("auth_accounts_user_idx").on(t.userId)],
+);
+
+/** Better Auth two-factor plugin: encrypted TOTP secret + backup codes per user. */
+export const authTwoFactors = pgTable(
+  "auth_two_factors",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    secret: text("secret").notNull(),
+    backupCodes: text("backup_codes").notNull(),
+    verified: boolean("verified").default(true).notNull(),
+    failedVerificationCount: integer("failed_verification_count").default(0).notNull(),
+    lockedUntil: timestamp("locked_until"),
+  },
+  (t) => [index("auth_two_factors_user_idx").on(t.userId), index("auth_two_factors_secret_idx").on(t.secret)],
 );
 
 export const authVerifications = pgTable(

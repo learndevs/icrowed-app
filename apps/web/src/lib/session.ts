@@ -10,6 +10,8 @@ export type SessionUser = {
   image: string | null;
   role: string;
   emailVerified: boolean;
+  /** When this sign-in happened (staff admin access expires a fixed time after it). */
+  sessionCreatedAt: Date;
 };
 
 /** Current signed-in user (any role) or null. Use in server components and route handlers. */
@@ -26,5 +28,6 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     image: (u.image as string | null) ?? null,
     role: (u.role as string) ?? "customer",
     emailVerified: Boolean(u.emailVerified),
+    sessionCreatedAt: new Date(session!.session.createdAt),
   };
 }
