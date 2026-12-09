@@ -28,7 +28,7 @@ export async function playSpin(args: {
   userId: string;
   period: string;
   segment: number;
-  prize: "points" | "free_delivery";
+  prize: "points" | "free_delivery" | "none";
   points: number;
   couponCode: string | null;
   couponValue: number;

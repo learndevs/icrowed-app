@@ -5,8 +5,10 @@ import {
   getActiveProductSitemapEntries,
   getActiveStoreLocations,
   getPublishedBlogPosts,
+  getPublishedPricePages,
 } from "@icrowd/database/queries";
 import { listGuides } from "@/lib/guides";
+import { LEGACY_PRICE_SLUG, pricePagePath } from "@/lib/price-pages";
 import { siteUrl } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -25,6 +27,7 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
   { path: "/guides", priority: 0.8, changeFrequency: "weekly" },
   { path: "/blog", priority: 0.85, changeFrequency: "weekly" },
   { path: "/iphone-price-sri-lanka", priority: 0.95, changeFrequency: "daily" },
+  { path: "/prices", priority: 0.85, changeFrequency: "weekly" },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -53,6 +56,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       getActiveStoreLocations().catch(() => []),
       getPublishedBlogPosts().catch(() => []),
     ]);
+    const pricePages = await getPublishedPricePages().catch(() => []);
+    // The iPhone page is already a static entry above.
+    const priceEntries: MetadataRoute.Sitemap = pricePages
+      .filter((row) => row.slug !== LEGACY_PRICE_SLUG)
+      .map((row) => ({
+        url: `${base}${pricePagePath(row.slug)}`,
+        lastModified: new Date(),
+        changeFrequency: "daily" as const,
+        priority: 0.85,
+      }));
 
     const productEntries: MetadataRoute.Sitemap = products.map((row) => ({
       url: `${base}/products/${row.slug}`,
@@ -93,6 +106,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...staticEntries,
       ...guideEntries,
       ...blogEntries,
+      ...priceEntries,
       ...productEntries,
       ...brandEntries,
       ...categoryEntries,

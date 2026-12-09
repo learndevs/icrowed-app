@@ -27,6 +27,7 @@ import {
   LogOut,
   FileText,
   Gem,
+  Tags,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -72,6 +73,7 @@ const SECTIONS: NavSection[] = [
       { href: "/admin/gallery", label: "Shop Gallery", icon: LayoutGrid },
       { href: "/admin/offers", label: "Offers & Banners", icon: Megaphone },
       { href: "/admin/blog", label: "Blog & Reviews", icon: FileText },
+      { href: "/admin/price-pages", label: "Price Pages", icon: Tags },
       { href: "/admin/coupons", label: "Coupons", icon: Ticket },
       { href: "/admin/loyalty", label: "Crowd Loyalty", icon: Gem },
       { href: "/admin/referrals", label: "Referrals", icon: UserPlus },

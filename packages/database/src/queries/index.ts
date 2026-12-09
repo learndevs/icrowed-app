@@ -29,3 +29,4 @@ export * from "./heroSlides";
 export * from "./spinGame";
 export * from "./gallery";
 export * from "./referrals";
+export * from "./pricePages";

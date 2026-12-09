@@ -4,6 +4,7 @@ import {
   upsertStoreSettings,
 } from "@icrowd/database";
 import { requireAdmin } from "@/lib/admin";
+import { parseSpinOdds } from "@/lib/spin-game";
 import { logAudit } from "@/lib/audit";
 
 export async function GET() {
@@ -45,8 +46,10 @@ export async function PUT(req: NextRequest) {
       "whatsappNumber",
       "spinGameEnabled",
       "spinHideAfterPlay",
+      "spinOdds",
       "galleryEnabled",
       "brandMarqueeEnabled",
+      "priceGuidesHomeEnabled",
     ];
     for (const k of allowed) {
       if (k in body) safe[k] = body[k];
@@ -54,6 +57,13 @@ export async function PUT(req: NextRequest) {
     // Rendered into an inline style on the home page: only accept #rrggbb.
     if ("heroBgColor" in safe && !/^#[0-9a-f]{6}$/i.test(String(safe.heroBgColor))) {
       return NextResponse.json({ error: "heroBgColor must be a #rrggbb colour" }, { status: 400 });
+    }
+    if ("spinOdds" in safe) {
+      try {
+        safe.spinOdds = parseSpinOdds(safe.spinOdds);
+      } catch (e) {
+        return NextResponse.json({ error: (e as Error).message }, { status: 400 });
+      }
     }
     if ("whatsappNumber" in safe) {
       const n = String(safe.whatsappNumber ?? "").trim();

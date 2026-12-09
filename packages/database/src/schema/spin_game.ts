@@ -13,7 +13,7 @@ export const spinPlays = pgTable(
     period: varchar("period", { length: 7 }).notNull(),
     /** Wheel segment index the customer landed on. */
     segment: integer("segment").notNull(),
-    /** points | free_delivery */
+    /** points | free_delivery | none */
     prize: varchar("prize", { length: 20 }).notNull(),
     points: integer("points").default(0).notNull(),
     couponCode: varchar("coupon_code", { length: 50 }),

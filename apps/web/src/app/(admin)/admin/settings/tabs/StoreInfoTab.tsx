@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Switch } from "@/components/ui/Switch";
 import { FormField } from "@/components/ui/FormField";
+import { SPIN_PRIZES, spinOddsOrDefault } from "@/lib/spin-game";
 
 type Initial = {
   storeName: string;
@@ -25,6 +26,7 @@ type Initial = {
   spinGameEnabled: boolean;
   brandMarqueeEnabled: boolean;
   spinHideAfterPlay: boolean;
+  spinOdds?: unknown;
 };
 
 export function StoreInfoTab({ initial }: { initial: Initial }) {
@@ -54,6 +56,8 @@ export function StoreInfoTab({ initial }: { initial: Initial }) {
   const [spinOn, setSpinOn] = useState(Boolean(initial.spinGameEnabled));
   const [brandLine, setBrandLine] = useState(Boolean(initial.brandMarqueeEnabled));
   const [spinHide, setSpinHide] = useState(initial.spinHideAfterPlay ?? true);
+  const [spinOdds, setSpinOdds] = useState(() => spinOddsOrDefault(initial.spinOdds));
+  const oddsTotal = SPIN_PRIZES.reduce((s, p) => s + (Number(spinOdds[p.key]) || 0), 0);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -77,6 +81,7 @@ export function StoreInfoTab({ initial }: { initial: Initial }) {
           spinGameEnabled: spinOn,
           brandMarqueeEnabled: brandLine,
           spinHideAfterPlay: spinHide,
+          spinOdds,
         }),
       });
       if (!res.ok) throw new Error((await res.json())?.error ?? "Failed");
@@ -212,7 +217,7 @@ export function StoreInfoTab({ initial }: { initial: Initial }) {
             checked={spinOn}
             onChange={setSpinOn}
             label="Spin & Win game"
-            description="Logged-in customers spin once a month: 200 points (50%), free delivery coupon (40%) or 500 points (10%)."
+            description="Logged-in customers spin once a month for points, a free delivery coupon, or nothing. Set the chances below."
           />
           {spinOn && (
             <div className="mt-3 pl-4 border-l-2 border-[var(--border)]">
@@ -222,6 +227,31 @@ export function StoreInfoTab({ initial }: { initial: Initial }) {
                 label="Hide the button after the customer has spun"
                 description="Off: the button stays, and opening it shows their prize and coupon code again until next month."
               />
+              <div className="mt-4">
+                <p className="text-sm font-medium">Chance of each result</p>
+                <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {SPIN_PRIZES.map((p) => (
+                    <FormField key={p.key} label={p.label}>
+                      <div className="relative">
+                        <Input
+                          type="number"
+                          min={0}
+                          max={100}
+                          step={1}
+                          value={spinOdds[p.key]}
+                          onChange={(e) => setSpinOdds((o) => ({ ...o, [p.key]: e.target.value === "" ? 0 : Number(e.target.value) }))}
+                          className="pr-8"
+                        />
+                        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[var(--muted-foreground)]">%</span>
+                      </div>
+                    </FormField>
+                  ))}
+                </div>
+                <p className={oddsTotal === 100 ? "mt-2 text-xs text-[var(--muted-foreground)]" : "mt-2 text-xs font-semibold text-red-600"}>
+                  Total: {oddsTotal}% {oddsTotal === 100 ? "✓" : "(must be exactly 100%)"}
+                  {spinOdds.p500 > 0 && ` · 500 points ≈ 1 in ${Math.round(100 / spinOdds.p500)} spins`}
+                </p>
+              </div>
             </div>
           )}
         </div>

@@ -3,7 +3,7 @@ import { randomInt } from "node:crypto";
 import { getOrCreateStoreSettings } from "@icrowd/database";
 import { freeDeliveryCouponValue, getSpinPlay, playSpin, type SpinPlayRow } from "@icrowd/database/queries";
 import { getSessionUser } from "@/lib/session";
-import { SPIN_SEGMENTS, pickSegment, spinPeriod } from "@/lib/spin-game";
+import { SPIN_SEGMENTS, pickSpinSegment, spinOddsOrDefault, spinPeriod } from "@/lib/spin-game";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +39,7 @@ export async function POST() {
       return NextResponse.json({ error: "You already spun this month", play: view(existing) }, { status: 409 });
     }
 
-    const segment = pickSegment(randomInt(1_000_000) / 1_000_000);
+    const segment = pickSpinSegment(randomInt(1_000_000) / 1_000_000, randomInt(1_000_000) / 1_000_000, spinOddsOrDefault(settings.spinOdds));
     const s = SPIN_SEGMENTS[segment];
     const isDelivery = s.prize === "free_delivery";
     const play = await playSpin({

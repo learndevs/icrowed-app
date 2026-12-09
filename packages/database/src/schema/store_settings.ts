@@ -59,12 +59,17 @@ export const storeSettings = pgTable("store_settings", {
   spinGameEnabled: boolean("spin_game_enabled").notNull().default(false),
   /** Hide the Spin & Win button once the customer has used this month's spin */
   spinHideAfterPlay: boolean("spin_hide_after_play").notNull().default(true),
+  /** Percent chance per prize: { none, p200, free, p500 }, adds up to 100. Validated in the settings API. */
+  spinOdds: jsonb("spin_odds").$type<Record<string, number>>().notNull().default({ none: 60, p200: 20, free: 10, p500: 10 }),
 
   /** Shop photo bento gallery on the home page */
   galleryEnabled: boolean("gallery_enabled").notNull().default(false),
 
   /** Scrolling line of brand names on the home page */
   brandMarqueeEnabled: boolean("brand_marquee_enabled").notNull().default(false),
+
+  /** "Price guides" bento section on the home page */
+  priceGuidesHomeEnabled: boolean("price_guides_home_enabled").notNull().default(false),
 
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

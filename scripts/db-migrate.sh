@@ -48,5 +48,8 @@ run "$DB/drizzle/0008_spin_hide_after_play.sql"
 run "$DB/drizzle/0009_store_gallery.sql"
 run "$DB/drizzle/0010_brand_marquee.sql"
 run "$DB/drizzle/0011_referrals.sql"
+run "$DB/drizzle/0012_price_pages.sql"
+run "$DB/drizzle/0013_price_guides_home.sql"
+run "$DB/drizzle/0014_spin_odds.sql"
 
 echo "All migrations applied."

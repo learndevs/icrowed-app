@@ -113,6 +113,9 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f <file>
 | 23 | `drizzle/0009_store_gallery.sql` | Home page shop photo gallery: `gallery_images` table and its on/off switch (starts off). |
 | 24 | `drizzle/0010_brand_marquee.sql` | On/off switch for the scrolling brand line on the home page (starts off). |
 | 25 | `drizzle/0011_referrals.sql` | Referral programme: settings on `loyalty_settings`, plus `referral_codes` and `referrals` tables. Starts off. |
+| 26 | `drizzle/0012_price_pages.sql` | Configurable "price in Sri Lanka" pages (`price_pages` table) with 16 starter pages. Re-running never overwrites admin edits. |
+| 27 | `drizzle/0013_price_guides_home.sql` | Home page "Price guides" section: card image, "Show on home" per page, and the section on/off switch. |
+| 28 | `drizzle/0014_spin_odds.sql` | Spin & Win odds (no win / 200 pts / free delivery / 500 pts) set in Admin → Settings. Default 60/20/10/10. |
 
 To check that the newest migrations are in:
 

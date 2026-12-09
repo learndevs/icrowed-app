@@ -167,8 +167,8 @@ export default function SpinGame({ hideAfterPlay = true }: { hideAfterPlay?: boo
                       <g key={i}>
                         <path d={`M0 0 L${point(a0, 92)} A92 92 0 0 1 ${point(a1, 92)} Z`} fill={s.color} stroke="#fff" strokeWidth="1.5" />
                         <circle cx={dx} cy={dy} r="2.2" fill="#fde68a" />
-                        <g transform={`rotate(${a0 + SLICE / 2})`} fill={s.color === "#f59e0b" ? "#0f172a" : "#fff"} textAnchor="middle">
-                          <text y="-62" fontSize="15" fontWeight="800">{s.label}</text>
+                        <g transform={`rotate(${a0 + SLICE / 2})`} fill={s.color === "#f59e0b" || s.prize === "none" ? "#0f172a" : "#fff"} textAnchor="middle">
+                          <text y="-62" fontSize="13" fontWeight="800">{s.label}</text>
                           <text y="-48" fontSize="7" fontWeight="700" letterSpacing="1">{s.sub}</text>
                         </g>
                       </g>
@@ -205,7 +205,15 @@ export default function SpinGame({ hideAfterPlay = true }: { hideAfterPlay?: boo
               {canSpin && <p className="text-sm font-semibold text-gray-700">Tap SPIN and good luck! 🍀</p>}
               {phase === "spinning" && <p className="text-sm font-semibold text-gray-500">Spinning…</p>}
 
-              {phase === "done" && seg && play && (
+              {phase === "done" && seg && play && play.prize === "none" && (
+                <div className="spin-pop">
+                  <p className="text-lg font-extrabold text-[#0c4a6e]">😅 So close! No prize this time.</p>
+                  <p className="mt-1 text-sm text-gray-500">Better luck next month.</p>
+                  <p className="mt-3 text-xs text-gray-400">Next spin unlocks on {nextMonthLabel()}.</p>
+                </div>
+              )}
+
+              {phase === "done" && seg && play && play.prize !== "none" && (
                 <div className="spin-pop">
                   {Array.from({ length: 28 }, (_, i) => (
                     <span

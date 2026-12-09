@@ -7,6 +7,7 @@ import { HomeReviewsSection } from "@/components/home/HomeReviewsSection";
 import { HomeOffersSection } from "@/components/home/HomeOffersSection";
 import { HomeGallerySection } from "@/components/home/HomeGallerySection";
 import { HomeBrandMarquee } from "@/components/home/HomeBrandMarquee";
+import { HomePriceGuides } from "@/components/home/HomePriceGuides";
 import {
   getActiveStoreLocations,
   getOrCreateStoreSettings,
@@ -165,6 +166,8 @@ export default async function HomePage() {
       {brandLine.length > 0 && <HomeBrandMarquee brands={brandLine} />}
 
       <TopSellingProductsSection />
+
+      {settings?.priceGuidesHomeEnabled && <HomePriceGuides />}
 
       <HomeReviewsSection />
 
