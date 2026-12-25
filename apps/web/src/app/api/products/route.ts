@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getProductsAdmin, createProduct, syncProductVariants } from "@icrowd/database/queries";
+import { getProductsAdmin, createProduct, syncProductVariants, reapplyPosStock } from "@icrowd/database/queries";
 import { requireAdmin } from "@/lib/admin";
+import { pageNumber } from "@/lib/pagination";
 
 function slugify(name: string) {
   return name.toLowerCase().replace(/[\s_]+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/^-+|-+$/g, "");
@@ -11,13 +12,15 @@ export async function GET(req: NextRequest) {
     const { searchParams } = req.nextUrl;
     const search = searchParams.get("search") ?? undefined;
     const categoryId = searchParams.get("categoryId") ?? undefined;
+    const brandId = searchParams.get("brandId") ?? undefined;
+    const stock = (["in", "low", "out"] as const).find((v) => v === searchParams.get("stock"));
     const isActiveParam = searchParams.get("isActive");
     const isActive = isActiveParam === null ? undefined : isActiveParam === "true";
-    const page = Math.max(1, Number(searchParams.get("page") ?? "1"));
+    const page = pageNumber(searchParams.get("page"));
     const limit = Math.min(100, Math.max(1, Number(searchParams.get("limit") ?? "20")));
     const offset = (page - 1) * limit;
 
-    const { rows, total } = await getProductsAdmin({ search, categoryId, isActive, limit, offset });
+    const { rows, total } = await getProductsAdmin({ search, categoryId, brandId, stock, isActive, limit, offset });
     return NextResponse.json({ data: rows, total, page, limit });
   } catch (err) {
     console.error("[GET /api/products]", err);
@@ -96,10 +99,12 @@ export async function POST(req: NextRequest) {
       await syncProductVariants(product.id, normalized);
     }
 
+    await reapplyPosStock(product.id);
+
     return NextResponse.json(product, { status: 201 });
   } catch (err: any) {
     console.error("[POST /api/products]", err);
-    if (err?.code === "23505") {
+    if ((err?.cause ?? err)?.code === "23505") {
       return NextResponse.json({ error: "A product with that slug or SKU already exists" }, { status: 409 });
     }
     return NextResponse.json({ error: "Failed to create product" }, { status: 500 });

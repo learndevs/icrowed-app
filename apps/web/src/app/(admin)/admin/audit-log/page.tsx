@@ -1,6 +1,7 @@
 import { Card, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Pagination } from "@/components/ui/DataTable";
+import { pageNumber } from "@/lib/pagination";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Activity } from "lucide-react";
 import { formatDate } from "@/lib/utils";
@@ -65,7 +66,7 @@ export default async function AuditLogPage({
   searchParams: Promise<SP>;
 }) {
   const sp = await searchParams;
-  const page = Math.max(1, Number(sp.page ?? 1));
+  const page = pageNumber(sp.page);
 
   const { rows, total } = await listAuditLogs({
     entityType: sp.entityType || undefined,
@@ -124,7 +125,7 @@ export default async function AuditLogPage({
             />
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="card-table w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-[var(--muted)] border-b border-[var(--border)]">
                     <th className="pb-3 pr-4 font-medium">When</th>
@@ -141,13 +142,13 @@ export default async function AuditLogPage({
                       <td className="py-3 pr-4 text-xs text-[var(--muted)]">
                         {formatDate(r.createdAt)}
                       </td>
-                      <td className="py-3 pr-4 text-xs">
+                      <td data-label="Actor" className="py-3 pr-4 text-xs">
                         <p>{r.actorName ?? r.actorEmail ?? "system"}</p>
                         {r.actorEmail && r.actorName && (
                           <p className="text-[var(--muted)]">{r.actorEmail}</p>
                         )}
                       </td>
-                      <td className="py-3 pr-4">
+                      <td data-label="Entity" className="py-3 pr-4">
                         <span className="font-mono text-xs">{r.entityType}</span>
                         {r.entityId && (
                           <p className="text-[10px] text-[var(--muted)] font-mono truncate max-w-[160px]">
@@ -155,15 +156,15 @@ export default async function AuditLogPage({
                           </p>
                         )}
                       </td>
-                      <td className="py-3 pr-4">
+                      <td data-label="Action" className="py-3 pr-4">
                         <Badge variant={ACTION_VARIANT[r.action] ?? "default"}>
                           {r.action}
                         </Badge>
                       </td>
-                      <td className="py-3 pr-4 text-xs max-w-[320px] truncate">
+                      <td data-label="Summary" className="py-3 pr-4 text-xs max-w-[320px] truncate">
                         {r.summary ?? "—"}
                       </td>
-                      <td className="py-3">
+                      <td data-actions className="py-3">
                         <AuditDiffButton row={r} />
                       </td>
                     </tr>

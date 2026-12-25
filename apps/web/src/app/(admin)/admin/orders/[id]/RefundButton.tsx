@@ -10,12 +10,15 @@ interface Props {
   orderNumber: string;
   total: string;
   paymentMethod: string;
+  /** Default for "put the items back in stock"; null = they already are. */
+  returnStockDefault: boolean | null;
 }
 
-export function RefundButton({ orderId, orderNumber, total, paymentMethod }: Props) {
+export function RefundButton({ orderId, orderNumber, total, paymentMethod, returnStockDefault }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [adminNote, setAdminNote] = useState("");
+  const [returnStock, setReturnStock] = useState(returnStockDefault ?? false);
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -26,7 +29,7 @@ export function RefundButton({ orderId, orderNumber, total, paymentMethod }: Pro
       const res = await fetch(`/api/orders/${orderId}/refund`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ adminNote: adminNote || undefined }),
+        body: JSON.stringify({ adminNote: adminNote || undefined, returnStock }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Failed to process refund");
@@ -94,6 +97,21 @@ export function RefundButton({ orderId, orderNumber, total, paymentMethod }: Pro
                   className="w-full px-3 py-2 rounded-lg border border-[var(--border)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] resize-none"
                 />
               </div>
+
+              {returnStockDefault !== null && (
+                <label className="flex items-start gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5"
+                    checked={returnStock}
+                    onChange={(e) => setReturnStock(e.target.checked)}
+                  />
+                  <span>
+                    Put the items back in stock
+                    <span className="block text-xs text-[var(--muted)]">Untick if they are damaged or not back in the shop.</span>
+                  </span>
+                </label>
+              )}
 
               {error && (
                 <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">

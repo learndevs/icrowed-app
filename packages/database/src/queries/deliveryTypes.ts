@@ -1,16 +1,19 @@
 import { asc, eq } from "drizzle-orm";
 import { db } from "../db";
 import { deliveryTypes } from "../schema";
-import { getOrCreateShippingRates } from "./shippingRates";
+import { getOrCreateShippingRates, type DbExecutor } from "./shippingRates";
 
 export type DeliveryTypeRow = typeof deliveryTypes.$inferSelect;
 
 export function computeDeliveryFee(opts: {
   priceLkr: number;
   eligibleForFreeShipping: boolean;
+  freeWithBankTransfer: boolean;
   subtotal: number;
   freeShippingMinSubtotal: number;
+  paymentMethod: string;
 }): number {
+  if (opts.freeWithBankTransfer && opts.paymentMethod === "bank_transfer") return 0;
   if (opts.eligibleForFreeShipping && opts.subtotal >= opts.freeShippingMinSubtotal) {
     return 0;
   }
@@ -30,8 +33,8 @@ export async function getAllDeliveryTypes() {
   });
 }
 
-export async function getDeliveryTypeById(id: string) {
-  return db.query.deliveryTypes.findFirst({
+export async function getDeliveryTypeById(id: string, executor: DbExecutor = db) {
+  return executor.query.deliveryTypes.findFirst({
     where: eq(deliveryTypes.id, id),
   });
 }
@@ -51,6 +54,7 @@ export async function getCheckoutDeliveryOptions() {
       description: type.description,
       priceLkr: Number(type.priceLkr),
       eligibleForFreeShipping: type.eligibleForFreeShipping,
+      freeWithBankTransfer: type.freeWithBankTransfer,
       sortOrder: type.sortOrder,
     })),
   };
@@ -59,16 +63,20 @@ export async function getCheckoutDeliveryOptions() {
 export async function computeDeliveryFeeForType(
   deliveryTypeId: string,
   subtotal: number,
+  paymentMethod: string,
+  executor: DbExecutor = db,
 ): Promise<{ fee: number; type: DeliveryTypeRow } | null> {
-  const type = await getDeliveryTypeById(deliveryTypeId);
+  const type = await getDeliveryTypeById(deliveryTypeId, executor);
   if (!type || !type.isActive) return null;
 
-  const rates = await getOrCreateShippingRates();
+  const rates = await getOrCreateShippingRates(executor);
   const fee = computeDeliveryFee({
     priceLkr: Number(type.priceLkr),
     eligibleForFreeShipping: type.eligibleForFreeShipping,
+    freeWithBankTransfer: type.freeWithBankTransfer,
     subtotal,
     freeShippingMinSubtotal: Number(rates.freeShippingMinSubtotal),
+    paymentMethod,
   });
 
   return { fee, type };
@@ -89,6 +97,7 @@ export async function createDeliveryType(data: {
   description?: string | null;
   priceLkr: number;
   eligibleForFreeShipping?: boolean;
+  freeWithBankTransfer?: boolean;
   sortOrder?: number;
   isActive?: boolean;
 }) {
@@ -100,6 +109,7 @@ export async function createDeliveryType(data: {
       description: data.description?.trim() || null,
       priceLkr: String(data.priceLkr),
       eligibleForFreeShipping: data.eligibleForFreeShipping ?? false,
+      freeWithBankTransfer: data.freeWithBankTransfer ?? false,
       sortOrder: data.sortOrder ?? 0,
       isActive: data.isActive ?? true,
     })
@@ -115,6 +125,7 @@ export async function updateDeliveryType(
     description: string | null;
     priceLkr: number;
     eligibleForFreeShipping: boolean;
+    freeWithBankTransfer: boolean;
     sortOrder: number;
     isActive: boolean;
   }>,
@@ -130,6 +141,7 @@ export async function updateDeliveryType(
   if (data.eligibleForFreeShipping !== undefined) {
     patch.eligibleForFreeShipping = data.eligibleForFreeShipping;
   }
+  if (data.freeWithBankTransfer !== undefined) patch.freeWithBankTransfer = data.freeWithBankTransfer;
   if (data.sortOrder !== undefined) patch.sortOrder = data.sortOrder;
   if (data.isActive !== undefined) patch.isActive = data.isActive;
 

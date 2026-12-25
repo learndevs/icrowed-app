@@ -159,7 +159,7 @@ export default function NewProductPage() {
   return (
     <div className="min-h-full">
       {/* ── Page header ── */}
-      <div className="flex items-center justify-between mb-7">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
         <div className="flex items-center gap-3">
           <Link href="/admin/products">
             <button

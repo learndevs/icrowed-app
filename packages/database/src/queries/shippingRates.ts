@@ -2,12 +2,13 @@ import { eq } from "drizzle-orm";
 import { db } from "../db";
 import { shopShippingRates } from "../schema";
 
+export type DbExecutor = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
 export type ShippingRatesRow = typeof shopShippingRates.$inferSelect;
 
-export async function getOrCreateShippingRates(): Promise<ShippingRatesRow> {
-  const rows = await db.select().from(shopShippingRates).limit(1);
+export async function getOrCreateShippingRates(executor: DbExecutor = db): Promise<ShippingRatesRow> {
+  const rows = await executor.select().from(shopShippingRates).limit(1);
   if (rows.length === 0) {
-    const [created] = await db.insert(shopShippingRates).values({}).returning();
+    const [created] = await executor.insert(shopShippingRates).values({}).returning();
     return created;
   }
   return rows[0];

@@ -43,15 +43,15 @@ export async function ActivityFeed({
           {rows.map((a) => (
             <li
               key={a.id}
-              className="flex items-start gap-3 border-b border-[var(--border)] pb-2 last:border-0"
+              className="flex flex-wrap sm:flex-nowrap items-start gap-x-3 gap-y-1 border-b border-[var(--border)] pb-2 last:border-0"
             >
-              <span className="text-[var(--muted)] shrink-0 w-32">
+              <span className="text-[var(--muted)] shrink-0 sm:w-32">
                 {formatDate(a.createdAt)}
               </span>
               <Badge variant={ACTION_VARIANT[a.action] ?? "default"}>
                 {a.action}
               </Badge>
-              <span className="text-[var(--muted)] truncate flex-1">
+              <span className="text-[var(--muted)] order-last w-full sm:order-none sm:w-auto sm:truncate sm:flex-1">
                 {a.summary ?? `${a.entityType} ${a.entityId ?? ""}`}
               </span>
               <span className="text-[var(--muted)] shrink-0">

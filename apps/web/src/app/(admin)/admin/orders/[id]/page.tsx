@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { db, orders } from "@icrowd/database";
+import { returnsStockByDefault } from "@icrowd/database/queries";
 import { eq } from "drizzle-orm";
 import { formatPrice, formatDate } from "@/lib/utils";
 import { Badge } from "@/components/ui/Badge";
@@ -64,7 +65,7 @@ export default async function AdminOrderDetailPage({
               <h2 className="text-xl font-bold font-mono">{order.orderNumber}</h2>
               <Badge variant={STATUS_BADGE[order.status] ?? "default"}>{order.status}</Badge>
               <Badge variant={order.paymentStatus === "paid" ? "success" : order.paymentStatus === "failed" ? "error" : "warning"}>
-                {order.paymentStatus}
+                payment {order.paymentStatus}
               </Badge>
             </div>
             <p className="text-sm text-[var(--muted)] mt-0.5">
@@ -171,6 +172,7 @@ export default async function AdminOrderDetailPage({
             currentTracking={order.trackingNumber ?? ""}
             currentCourier={order.courierName ?? ""}
             currentAdminNote={order.adminNote ?? ""}
+            stockReturned={Boolean(order.stockReturnedAt)}
             statuses={STATUSES}
             couriers={COURIERS}
           />
@@ -269,6 +271,7 @@ export default async function AdminOrderDetailPage({
                     orderNumber={order.orderNumber}
                     total={order.total}
                     paymentMethod={order.paymentMethod}
+                    returnStockDefault={order.stockReturnedAt ? null : returnsStockByDefault(order.status)}
                   />
                 </div>
               )}

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyPayHereNotify } from "@/lib/payhere";
 import { db, orders } from "@icrowd/database";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { sendEmail } from "@/lib/email";
 import { paymentConfirmedTemplate } from "@/lib/email-templates/paymentConfirmed";
 
@@ -47,7 +47,8 @@ export async function POST(req: NextRequest) {
         .update(orders)
         .set({
           paymentStatus: "paid",
-          status: "confirmed",
+          // Paid after it was cancelled: stays cancelled (its stock is back), so staff can refund it.
+          status: sql`case when ${orders.status} = 'cancelled' then ${orders.status} else 'confirmed' end`,
           paidAt: new Date(),
         })
         .where(eq(orders.orderNumber, order_id))

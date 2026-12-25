@@ -96,7 +96,7 @@ export default async function CustomerDetailPage({
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
             <Card>
               <CardContent>
                 <p className="text-2xl font-bold">{stats.orderCount}</p>
@@ -137,7 +137,7 @@ export default async function CustomerDetailPage({
                 </p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="card-table w-full text-sm">
                     <thead>
                       <tr className="text-left text-xs text-[var(--muted)] border-b border-[var(--border)]">
                         <th className="pb-3 pr-4 font-medium">Order #</th>
@@ -158,18 +158,18 @@ export default async function CustomerDetailPage({
                               {o.orderNumber}
                             </Link>
                           </td>
-                          <td className="py-3 pr-4 font-medium">
+                          <td data-label="Total" className="py-3 pr-4 font-medium">
                             {formatPrice(Number(o.total))}
                           </td>
-                          <td className="py-3 pr-4 text-xs text-[var(--muted)]">
+                          <td data-label="Payment" className="py-3 pr-4 text-xs text-[var(--muted)]">
                             {o.paymentMethod} · {o.paymentStatus}
                           </td>
-                          <td className="py-3 pr-4">
+                          <td data-label="Status" className="py-3 pr-4">
                             <Badge variant={ORDER_STATUS_BADGE[o.status] ?? "default"}>
                               {o.status}
                             </Badge>
                           </td>
-                          <td className="py-3 text-[var(--muted)]">
+                          <td data-label="Date" className="py-3 text-[var(--muted)]">
                             {formatDate(o.createdAt)}
                           </td>
                         </tr>

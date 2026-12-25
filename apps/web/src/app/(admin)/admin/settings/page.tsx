@@ -9,6 +9,7 @@ import {
   profiles,
 } from "@icrowd/database";
 import { inArray, desc } from "drizzle-orm";
+import { SETTINGS_TABS } from "../admin-nav";
 import { StoreInfoTab } from "./tabs/StoreInfoTab";
 import { ContactTab } from "./tabs/ContactTab";
 import { ShippingTab } from "./tabs/ShippingTab";
@@ -22,25 +23,13 @@ import { parseBankDetails } from "@/lib/bank-details";
 
 export const dynamic = "force-dynamic";
 
-const TABS = [
-  { key: "store", label: "Store Info" },
-  { key: "contact", label: "Contact Page" },
-  { key: "locations", label: "Locations" },
-  { key: "shipping", label: "Shipping" },
-  { key: "tax", label: "Tax" },
-  { key: "policies", label: "Policies" },
-  { key: "notifications", label: "Notifications" },
-  { key: "bank", label: "Bank Deposit" },
-  { key: "payment", label: "Payment" },
-];
-
 export default async function AdminSettingsPage({
   searchParams,
 }: {
   searchParams: Promise<{ tab?: string }>;
 }) {
   const sp = await searchParams;
-  const active = sp.tab && TABS.some((t) => t.key === sp.tab) ? sp.tab : "store";
+  const active = sp.tab && SETTINGS_TABS.some((t) => t.key === sp.tab) ? sp.tab : "store";
 
   const [store, shipping, notif, deliveryTypesList, adminUsers] = await Promise.all([
     getOrCreateStoreSettings(),
@@ -68,7 +57,7 @@ export default async function AdminSettingsPage({
       </div>
 
       <div className="border-b border-[var(--border)] flex flex-wrap gap-1">
-        {TABS.map((t) => (
+        {SETTINGS_TABS.map((t) => (
           <Link
             key={t.key}
             href={`/admin/settings?tab=${t.key}`}
@@ -100,6 +89,7 @@ export default async function AdminSettingsPage({
                 description: t.description ?? "",
                 priceLkr: Number(t.priceLkr),
                 eligibleForFreeShipping: t.eligibleForFreeShipping,
+                freeWithBankTransfer: t.freeWithBankTransfer,
                 sortOrder: t.sortOrder,
                 isActive: t.isActive,
               }))}

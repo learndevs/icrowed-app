@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* A screen clearly wider than tall: room for text beside a photo. */
+@custom-variant wide (@media (min-width: 768px) and (min-aspect-ratio: 3/2));
+
 /* ================================================
    BRAND COLOR VARIABLES — change these to retheme
    ================================================ */
@@ -43,6 +46,66 @@
   /* Typography — Figma iCrowd (Roboto + Playfair accent) */
   --app-font-family: var(--font-roboto), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --app-font-display: var(--font-playfair), "Times New Roman", Georgia, serif;
+}
+
+/* ================================================
+   ADMIN ON PHONES: each row of a .card-table becomes a card. The first cell is its title,
+   data-label names the others, data-actions holds the buttons.
+   ================================================ */
+@media (max-width: 767px) {
+  .card-table { display: block; }
+  .card-table thead { display: none; }
+  .card-table tbody { display: grid; gap: 0.75rem; padding: 0.75rem; }
+  .card-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: #fff;
+  }
+  .card-table td { display: block; min-width: 0; max-width: none; padding: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  .card-table td:first-child, .card-table td[data-actions], .card-table td[data-label="Summary"] { grid-column: 1 / -1; }
+  .card-table td:first-child { font-size: 0.9375rem; font-weight: 600; }
+  .card-table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 0.125rem; font: 400 0.75rem/1.3 var(--app-font-family); color: var(--muted); }
+  .card-table td[data-actions] { padding-top: 0.75rem; border-top: 1px solid var(--border); }
+  .card-table td[data-actions] > div { flex-wrap: wrap; justify-content: flex-start; }
+  .card-table td[data-actions] :is(button, a:not(:has(button))) { min-height: 2.5rem; min-width: 2.5rem; display: inline-flex; align-items: center; justify-content: center; }
+  /* Tables inside a padded card need no second margin. */
+  .p-4 > .overflow-x-auto > .card-table tbody { padding: 0; }
+
+  /* iPhones zoom the page when a field with smaller text is tapped. */
+  .admin-theme :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 16px; }
+}
+
+/* ================================================
+   ADMIN PALETTE — change these five to recolour the admin. The store has its own colours above.
+   ================================================ */
+.admin-theme {
+  --admin-ink:    #001f3f;
+  --admin-navy:   #002a5c;
+  --admin-blue:   #004b87;
+  --admin-yellow: #ffd700;
+  --admin-light:  #f0f8ff;
+
+  --color-primary:       var(--admin-blue);
+  --color-primary-hover: var(--admin-navy);
+  --brand-50:  var(--admin-light);
+  --brand-100: #dcecfa;
+  --brand-600: var(--admin-blue);
+  --brand-700: var(--admin-blue);
+
+  /* The admin pages are written with Tailwind's indigo classes; here those mean the palette above. */
+  --color-indigo-50:  var(--admin-light);
+  --color-indigo-100: #dcecfa;
+  --color-indigo-200: #b8d8f2;
+  --color-indigo-300: #85b9e2;
+  --color-indigo-400: #4a90c8;
+  --color-indigo-500: var(--admin-blue);
+  --color-indigo-600: var(--admin-blue);
+  --color-indigo-700: var(--admin-navy);
+  --color-indigo-800: var(--admin-ink);
 }
 
 @theme inline {

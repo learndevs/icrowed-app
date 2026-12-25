@@ -119,7 +119,7 @@ function variantRowsToPayload(rows: EditVariantRow[]) {
 /* ─── Shared primitives (same as Add page) ─────── */
 
 const INPUT =
-  "w-full h-11 px-4 rounded-xl border border-gray-200 text-sm bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all";
+  "w-full h-11 px-4 rounded-xl border border-gray-200 text-sm bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all disabled:bg-gray-100 disabled:text-gray-500";
 
 const TEXTAREA =
   "w-full px-4 py-3 rounded-xl border border-gray-200 text-sm bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all resize-none";
@@ -197,6 +197,9 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   const [comparePrice, setComparePrice] = useState("");
   const [cost, setCost] = useState("");
   const [stock, setStock] = useState("0");
+  /** SKUs whose stock (and maybe price) comes from the POS: read-only here. */
+  const [posCodes, setPosCodes] = useState<{ code: string; price: boolean }[]>([]);
+  const pos = (s: string) => posCodes.find((c) => c.code === s.trim().toUpperCase());
   const [lowStockThreshold, setLowStockThreshold] = useState("5");
   const [isActive, setIsActive] = useState(true);
   const [isFeatured, setIsFeatured] = useState(false);
@@ -246,6 +249,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         setComparePrice(product.comparePrice ?? "");
         setCost(product.cost ?? "");
         setStock(String(product.stock ?? 0));
+        setPosCodes(product.posManagedCodes ?? []);
         setLowStockThreshold(String(product.lowStockThreshold ?? 5));
         setIsActive(product.isActive ?? true);
         setIsFeatured(product.isFeatured ?? false);
@@ -383,7 +387,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   return (
     <div className="min-h-full">
       {/* ── Page header ── */}
-      <div className="flex items-center justify-between mb-7">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
         <div className="flex items-center gap-3">
           <Link href="/admin/products">
             <button
@@ -395,7 +399,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           </Link>
           <div>
             <h1 className="text-xl font-bold text-gray-900 leading-none">Edit Product</h1>
-            <p className="text-sm text-gray-400 mt-1 truncate max-w-xs">{name || "Loading…"}</p>
+            <p className="text-sm text-gray-400 mt-1 truncate max-w-64 sm:max-w-xs">{name || "Loading…"}</p>
           </div>
         </div>
 
@@ -468,12 +472,17 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
 
           {/* Pricing & Stock */}
           <SectionCard icon={DollarSign} title="Pricing &amp; Stock">
+            {posCodes.length > 0 && (
+              <p className="mb-4 rounded-lg bg-sky-50 px-3 py-2 text-xs text-sky-800">
+                Managed by the POS: greyed-out stock and prices are changed in the POS admin.
+              </p>
+            )}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-4">
               {[
-                { label: "Sale Price", req: true, val: price, set: setPrice, ph: "249,900" },
-                { label: "Compare Price", hint: "(strikethrough)", val: comparePrice, set: setComparePrice, ph: "299,900" },
+                { label: "Sale Price", req: true, val: price, set: setPrice, ph: "249,900", locked: pos(sku)?.price },
+                { label: "Compare Price", hint: "(strikethrough)", val: comparePrice, set: setComparePrice, ph: "299,900", locked: pos(sku)?.price },
                 { label: "Cost Price", hint: "(internal)", val: cost, set: setCost, ph: "200,000" },
-              ].map(({ label, req, hint, val, set, ph }) => (
+              ].map(({ label, req, hint, val, set, ph, locked }) => (
                 <div key={label}>
                   <FieldLabel hint={hint}>{label}{req && <span className="text-red-400 ml-0.5">*</span>}</FieldLabel>
                   <div className="relative">
@@ -481,6 +490,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                     <input
                       type="number"
                       required={req}
+                      disabled={locked}
                       className={cn(INPUT, "pl-11")}
                       placeholder={ph}
                       value={val}
@@ -491,7 +501,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
               ))}
               <div>
                 <FieldLabel>Stock Qty</FieldLabel>
-                <input type="number" className={INPUT} placeholder="0" value={stock} onChange={(e) => setStock(e.target.value)} />
+                <input type="number" className={INPUT} placeholder="0" disabled={Boolean(pos(sku))} value={stock} onChange={(e) => setStock(e.target.value)} />
               </div>
               <div>
                 <FieldLabel hint="(alert below)">Low Stock Alert</FieldLabel>
@@ -556,6 +566,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                       <input
                         type="number"
                         className={INPUT}
+                        disabled={Boolean(pos(row.sku))}
                         value={row.stock}
                         onChange={(e) => updateVariantRow(i, "stock", e.target.value)}
                       />
@@ -566,6 +577,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                         type="number"
                         className={INPUT}
                         placeholder="Uses base price if empty"
+                        disabled={pos(row.sku)?.price}
                         value={row.price}
                         onChange={(e) => updateVariantRow(i, "price", e.target.value)}
                       />

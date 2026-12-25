@@ -174,7 +174,8 @@ export default function AdminPricePagesPage() {
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
-        <Card>
+        {/* Phones show either the list or the page being edited. */}
+        <Card className={cn(draft && "hidden lg:block")}>
           <CardContent className="p-2">
             {pages.length === 0 && <p className="p-4 text-sm text-[var(--muted-foreground)]">No pages yet.</p>}
             <ul>
@@ -200,7 +201,10 @@ export default function AdminPricePagesPage() {
 
         {draft ? (
           <Card>
-            <CardContent className="space-y-5 p-5">
+            <CardContent className="space-y-5 p-4 sm:p-5">
+              <button type="button" onClick={() => setDraft(null)} className="lg:hidden text-sm text-[var(--color-primary)]">
+                ← All price pages
+              </button>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-lg font-semibold">{draft.id ? "Edit page" : "New page"}</h2>
                 {draft.id && (
@@ -347,7 +351,7 @@ export default function AdminPricePagesPage() {
             </CardContent>
           </Card>
         ) : (
-          <Card>
+          <Card className="hidden lg:block">
             <CardContent className="p-10 text-center text-sm text-[var(--muted-foreground)]">
               Pick a page on the left, or create a new one.
             </CardContent>

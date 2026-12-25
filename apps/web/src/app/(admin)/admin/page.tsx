@@ -2,7 +2,7 @@ import { Card, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { StatCard } from "@/components/ui/StatCard";
 import { DateRangePicker } from "@/components/ui/DateRangePicker";
-import { rangeToDates } from "@/lib/date-range";
+import { rangeLabel, rangeToDates } from "@/lib/date-range";
 import { RevenueChart } from "@/components/admin/RevenueChart";
 import { StatusDonut } from "@/components/admin/StatusDonut";
 import {
@@ -23,9 +23,9 @@ import {
   getOrdersByStatus,
   getRecentOrders,
   getTopProducts,
+  getWaitingCounts,
 } from "@/lib/admin-queries";
-import { db, products, listAuditLogs } from "@icrowd/database";
-import { eq, and, gt, lte, count } from "drizzle-orm";
+import { listAuditLogs } from "@icrowd/database";
 
 export const dynamic = "force-dynamic";
 
@@ -53,8 +53,7 @@ export default async function AdminDashboard({
     statusBreakdown,
     recentOrders,
     topProducts,
-    [{ count: productsCount }] ,
-    [{ count: lowStockCount }],
+    waiting,
     auditFeed,
   ] = await Promise.all([
     getKpis(range),
@@ -62,17 +61,7 @@ export default async function AdminDashboard({
     getOrdersByStatus(range),
     getRecentOrders(5),
     getTopProducts(range, 5),
-    db.select({ count: count() }).from(products).where(eq(products.isActive, true)),
-    db
-      .select({ count: count() })
-      .from(products)
-      .where(
-        and(
-          eq(products.isActive, true),
-          gt(products.stock, 0),
-          lte(products.stock, products.lowStockThreshold)
-        )
-      ),
+    getWaitingCounts(),
     listAuditLogs({ limit: 8 }),
   ]);
 
@@ -82,14 +71,13 @@ export default async function AdminDashboard({
         <div>
           <h2 className="text-xl font-bold">Dashboard</h2>
           <p className="text-sm text-[var(--muted)] mt-1">
-            {range.from.toLocaleDateString("en-LK")} —{" "}
-            {range.to.toLocaleDateString("en-LK")}
+            {rangeLabel(range)}
           </p>
         </div>
         <DateRangePicker />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           label="Revenue"
           value={formatPrice(kpis.revenue)}
@@ -101,13 +89,13 @@ export default async function AdminDashboard({
           label="Avg Order Value"
           value={formatPrice(kpis.aov)}
           icon={<Receipt className="w-5 h-5" />}
-          color="text-blue-600 bg-blue-50"
+          color="text-indigo-600 bg-indigo-50"
         />
         <StatCard
           label="New Customers"
           value={String(kpis.newCustomers)}
           icon={<Users className="w-5 h-5" />}
-          color="text-purple-600 bg-purple-50"
+          color="text-indigo-600 bg-indigo-50"
         />
         <StatCard
           label="Refund Rate"
@@ -118,32 +106,30 @@ export default async function AdminDashboard({
         />
         <StatCard
           label="Active Products"
-          value={String(productsCount)}
-          sub={`${lowStockCount} low stock`}
+          value={String(waiting.active)}
+          sub={`${waiting.low} low stock, ${waiting.out} out of stock`}
           icon={<Package className="w-5 h-5" />}
           color="text-indigo-600 bg-indigo-50"
         />
         <StatCard
           label="Pending Orders"
-          value={String(
-            statusBreakdown.find((s) => s.status === "pending")?.count ?? 0
-          )}
-          sub="Needs attention"
+          value={String(waiting.pending)}
+          sub="Waiting now, any date"
           icon={<Clock className="w-5 h-5" />}
-          color="text-yellow-600 bg-yellow-50"
+          color="text-[var(--admin-navy)] bg-[var(--admin-yellow)]"
         />
         <StatCard
           label="Total Orders"
           value={String(kpis.ordersCount)}
           icon={<ShoppingBag className="w-5 h-5" />}
-          color="text-teal-600 bg-teal-50"
+          color="text-indigo-600 bg-indigo-50"
         />
         <StatCard
           label="Activity (logs)"
           value={String(auditFeed.total)}
           sub="recent events"
           icon={<Activity className="w-5 h-5" />}
-          color="text-pink-600 bg-pink-50"
+          color="text-indigo-600 bg-indigo-50"
         />
       </div>
 
@@ -268,13 +254,13 @@ export default async function AdminDashboard({
               {auditFeed.rows.map((a) => (
                 <li
                   key={a.id}
-                  className="flex items-start gap-3 border-b border-[var(--border)] pb-2 last:border-0"
+                  className="flex flex-wrap sm:flex-nowrap items-start gap-x-3 gap-y-1 border-b border-[var(--border)] pb-2 last:border-0"
                 >
-                  <span className="text-[var(--muted)] shrink-0 w-32">
+                  <span className="text-[var(--muted)] shrink-0 sm:w-32">
                     {formatDate(a.createdAt)}
                   </span>
                   <span className="font-medium">{a.action}</span>
-                  <span className="text-[var(--muted)] truncate">
+                  <span className="text-[var(--muted)] order-last w-full sm:order-none sm:w-auto sm:truncate">
                     {a.summary ?? `${a.entityType} ${a.entityId ?? ""}`}
                   </span>
                   <span className="ml-auto text-[var(--muted)] shrink-0">

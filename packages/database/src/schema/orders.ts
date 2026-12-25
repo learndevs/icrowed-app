@@ -70,6 +70,9 @@ export const orders = pgTable("orders", {
   estimatedDeliveryDate: timestamp("estimated_delivery_date"),
   deliveredAt: timestamp("delivered_at"),
 
+  /** Set once, when a cancelled / refunded order's items go back into stock. */
+  stockReturnedAt: timestamp("stock_returned_at"),
+
   // Notes
   customerNote: text("customer_note"),
   adminNote: text("admin_note"),

@@ -1,5 +1,8 @@
 // Staff (admin/operator) sign-in rules for two-step verification. Pure, so it can be self-checked.
 
+/** Off only under `next dev`. `next build` and `next start` always set "production", and anything else keeps it on. */
+export const staff2faRequired = (nodeEnv = process.env.NODE_ENV as string | undefined) => nodeEnv !== "development";
+
 /** Staff admin access lasts at most this long after signing in. */
 export const STAFF_SESSION_HOURS = 12;
 

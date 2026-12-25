@@ -2,6 +2,8 @@
 
 Commands to deploy and look after the production server (AlmaLinux VPS, app at `/var/www/icrowed-app`, run by PM2 behind nginx).
 
+Connecting the POS, store counts and sync problems: [POS_INTEGRATION.md](POS_INTEGRATION.md).
+
 Run everything as `root` over SSH unless noted. Commands assume you are in the repo folder:
 
 ```bash
@@ -117,6 +119,9 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f <file>
 | 27 | `drizzle/0013_price_guides_home.sql` | Home page "Price guides" section: card image, "Show on home" per page, and the section on/off switch. |
 | 28 | `drizzle/0014_spin_odds.sql` | Spin & Win odds (no win / 200 pts / free delivery / 500 pts) set in Admin → Settings. Default 60/20/10/10. |
 | 29 | `drizzle/0015_two_factor.sql` | Two-step verification (authenticator app) for admin/operator accounts. **Deploy the new code in the same step:** without the column, every login fails. |
+| 30 | `drizzle/0016_pos_sync.sql` | Stock goes back when an order is cancelled or refunded, and the POS connection (Admin → Inventory → POS connection, off by default). **Run it before restarting:** checkout needs these tables. |
+| 31 | `drizzle/0017_store_counts.sql` | Store count page (Admin → Inventory → Store count): scan stock in a store, the POS collects the count. |
+| 32 | `drizzle/0018_free_delivery_bank_payment.sql` | "Free when the customer pays by bank transfer" per delivery type (Admin → Settings → Shipping, off by default). **Run it before restarting:** checkout reads this column. |
 
 To check that the newest migrations are in:
 
@@ -254,6 +259,8 @@ If you see a login you don't recognise, rotate every secret in `apps/web/.env`:
 ## Admin two-step verification (authenticator app)
 
 Every admin/operator account must set up an authenticator app (`/admin/two-factor-setup`) before the admin opens. Sign-in is password → 6-digit code; admin access lasts 12 hours, then both are needed again. Google sign-in is refused for staff accounts.
+
+Local development (`npm run dev`) skips the code: the password is enough. Never run the dev server on the VPS.
 
 **A staff member lost their phone and their backup codes.** Reset their 2FA on the server; at the next sign-in they set it up again:
 

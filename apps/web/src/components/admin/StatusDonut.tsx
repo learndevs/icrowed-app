@@ -5,10 +5,10 @@ import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend } from "recha
 type Slice = { status: string; count: number };
 
 const COLORS: Record<string, string> = {
-  pending: "#f59e0b",
-  confirmed: "#3b82f6",
-  processing: "#6366f1",
-  shipped: "#0ea5e9",
+  pending: "#ffd700",
+  confirmed: "#4a90c8",
+  processing: "#004b87",
+  shipped: "#001f3f",
   delivered: "#10b981",
   cancelled: "#ef4444",
   refunded: "#dc2626",
@@ -39,7 +39,10 @@ export function StatusDonut({ data }: { data: Slice[] }) {
             ))}
           </Pie>
           <Tooltip />
-          <Legend wrapperStyle={{ fontSize: 11 }} />
+          <Legend
+            wrapperStyle={{ fontSize: 11 }}
+            formatter={(value) => <span className="capitalize text-gray-700">{value}</span>}
+          />
         </PieChart>
       </ResponsiveContainer>
     </div>

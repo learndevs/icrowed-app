@@ -6,10 +6,10 @@ import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend } from "recha
 type Slice = { method: string; count: number; total: number };
 
 const COLORS: Record<string, string> = {
-  stripe: "#6366f1",
-  payhere: "#06b6d4",
+  stripe: "#004b87",
+  payhere: "#4a90c8",
   bank_transfer: "#10b981",
-  cash_on_delivery: "#f59e0b",
+  cash_on_delivery: "#ffd700",
 };
 
 export function PaymentSplit({ data }: { data: Slice[] }) {
@@ -39,7 +39,7 @@ export function PaymentSplit({ data }: { data: Slice[] }) {
           />
           <Legend
             wrapperStyle={{ fontSize: 11 }}
-            formatter={(value) => paymentMethodLabel(String(value))}
+            formatter={(value) => <span className="text-gray-700">{paymentMethodLabel(String(value))}</span>}
           />
         </PieChart>
       </ResponsiveContainer>

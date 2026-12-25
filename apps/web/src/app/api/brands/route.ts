@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(brand, { status: 201 });
   } catch (err: any) {
     console.error("[POST /api/brands]", err);
-    if (err?.code === "23505") {
+    if ((err?.cause ?? err)?.code === "23505") {
       return NextResponse.json({ error: "A brand with that name already exists" }, { status: 409 });
     }
     return NextResponse.json({ error: "Failed to create brand" }, { status: 500 });

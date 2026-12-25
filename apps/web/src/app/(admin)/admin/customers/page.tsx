@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Pagination } from "@/components/ui/DataTable";
+import { pageNumber } from "@/lib/pagination";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Users } from "lucide-react";
 import { formatPrice, formatDate } from "@/lib/utils";
@@ -20,7 +21,7 @@ type SP = {
 const PAGE_SIZE = 20;
 
 async function fetchCustomers(sp: SP) {
-  const page = Math.max(1, Number(sp.page ?? 1));
+  const page = pageNumber(sp.page);
   const conds: SQL[] = [];
   if (sp.q) {
     const term = `%${sp.q}%`;
@@ -136,7 +137,7 @@ export default async function CustomersPage({
             />
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="card-table w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-[var(--muted)] border-b border-[var(--border)]">
                     <th className="pb-3 pr-4 font-medium">Name</th>
@@ -160,27 +161,27 @@ export default async function CustomersPage({
                           {c.fullName ?? "—"}
                         </Link>
                       </td>
-                      <td className="py-3 pr-4 text-[var(--muted)]">{c.email}</td>
-                      <td className="py-3 pr-4 text-[var(--muted)]">
+                      <td data-label="Email" className="py-3 pr-4 text-[var(--muted)]">{c.email}</td>
+                      <td data-label="Phone" className="py-3 pr-4 text-[var(--muted)]">
                         {c.phone ?? "—"}
                       </td>
-                      <td className="py-3 pr-4">
+                      <td data-label="Role" className="py-3 pr-4">
                         <Badge variant={ROLE_BADGE[c.role] ?? "default"}>
                           {c.role}
                         </Badge>
                       </td>
-                      <td className="py-3 pr-4">{c.orderCount}</td>
-                      <td className="py-3 pr-4 font-medium">
+                      <td data-label="Orders" className="py-3 pr-4">{c.orderCount}</td>
+                      <td data-label="LTV" className="py-3 pr-4 font-medium">
                         {formatPrice(Number(c.lifetimeValue ?? 0))}
                       </td>
-                      <td className="py-3 pr-4">
+                      <td data-label="Status" className="py-3 pr-4">
                         {c.isActive ? (
                           <Badge variant="success">Active</Badge>
                         ) : (
                           <Badge variant="error">Inactive</Badge>
                         )}
                       </td>
-                      <td className="py-3 pr-4 text-[var(--muted)]">
+                      <td data-label="Joined" className="py-3 pr-4 text-[var(--muted)]">
                         {formatDate(c.createdAt)}
                       </td>
                     </tr>

@@ -52,5 +52,8 @@ run "$DB/drizzle/0012_price_pages.sql"
 run "$DB/drizzle/0013_price_guides_home.sql"
 run "$DB/drizzle/0014_spin_odds.sql"
 run "$DB/drizzle/0015_two_factor.sql"
+run "$DB/drizzle/0016_pos_sync.sql"
+run "$DB/drizzle/0017_store_counts.sql"
+run "$DB/drizzle/0018_free_delivery_bank_payment.sql"
 
 echo "All migrations applied."

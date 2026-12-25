@@ -15,6 +15,7 @@ export interface DeliveryTypeForm {
   description: string;
   priceLkr: number;
   eligibleForFreeShipping: boolean;
+  freeWithBankTransfer: boolean;
   sortOrder: number;
   isActive: boolean;
 }
@@ -29,6 +30,7 @@ const EMPTY_NEW = {
   description: "",
   priceLkr: 0,
   eligibleForFreeShipping: false,
+  freeWithBankTransfer: false,
   sortOrder: 0,
 };
 
@@ -72,6 +74,7 @@ export function ShippingTab({ initialFreeShippingMin, initialDeliveryTypes }: Pr
           description: type.description || null,
           priceLkr: type.priceLkr,
           eligibleForFreeShipping: type.eligibleForFreeShipping,
+          freeWithBankTransfer: type.freeWithBankTransfer,
           sortOrder: type.sortOrder,
           isActive: type.isActive,
         }),
@@ -110,6 +113,7 @@ export function ShippingTab({ initialFreeShippingMin, initialDeliveryTypes }: Pr
           description: newType.description || null,
           priceLkr: newType.priceLkr,
           eligibleForFreeShipping: newType.eligibleForFreeShipping,
+          freeWithBankTransfer: newType.freeWithBankTransfer,
           sortOrder: newType.sortOrder || types.length,
         }),
       });
@@ -124,6 +128,7 @@ export function ShippingTab({ initialFreeShippingMin, initialDeliveryTypes }: Pr
           description: created.description ?? "",
           priceLkr: created.priceLkr,
           eligibleForFreeShipping: created.eligibleForFreeShipping,
+          freeWithBankTransfer: created.freeWithBankTransfer,
           sortOrder: created.sortOrder,
           isActive: created.isActive,
         },
@@ -242,6 +247,16 @@ export function ShippingTab({ initialFreeShippingMin, initialDeliveryTypes }: Pr
                     />
                     Eligible for free shipping
                   </label>
+                  <label className="flex items-center gap-2 text-sm sm:col-span-2">
+                    <input
+                      type="checkbox"
+                      checked={type.freeWithBankTransfer}
+                      onChange={(e) =>
+                        patchType(type.id, { freeWithBankTransfer: e.target.checked })
+                      }
+                    />
+                    Free when the customer pays by bank transfer
+                  </label>
                 </div>
                 <div className="flex items-center gap-2">
                   <Button
@@ -303,6 +318,16 @@ export function ShippingTab({ initialFreeShippingMin, initialDeliveryTypes }: Pr
                   }
                 />
                 Eligible for free shipping
+              </label>
+              <label className="flex items-center gap-2 text-sm sm:col-span-2">
+                <input
+                  type="checkbox"
+                  checked={newType.freeWithBankTransfer}
+                  onChange={(e) =>
+                    setNewType((t) => ({ ...t, freeWithBankTransfer: e.target.checked }))
+                  }
+                />
+                Free when the customer pays by bank transfer
               </label>
             </div>
             <Button size="sm" onClick={addType} loading={adding}>

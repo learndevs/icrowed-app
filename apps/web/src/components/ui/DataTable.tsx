@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { pageCount, pagesToShow } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
 import { ReactNode } from "react";
 
@@ -80,42 +82,49 @@ export function Pagination({
   basePath: string;
   searchParams?: Record<string, string | undefined>;
 }) {
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const last = pageCount(total, pageSize);
   const buildHref = (p: number) => {
     const params = new URLSearchParams();
     Object.entries(searchParams ?? {}).forEach(([k, v]) => {
       if (v) params.set(k, v);
     });
-    params.set("page", String(p));
-    return `${basePath}?${params.toString()}`;
+    if (p > 1) params.set("page", String(p));
+    const query = params.toString();
+    return query ? `${basePath}?${query}` : basePath;
   };
+  const box = "h-9 min-w-9 px-2.5 inline-flex items-center justify-center rounded-lg border text-sm";
+  const link = (label: ReactNode, to: number, name?: string) =>
+    to < 1 || to > last ? (
+      <span aria-disabled="true" className={cn(box, "border-[var(--border)] bg-white opacity-50")}>{label}</span>
+    ) : (
+      <Link href={buildHref(to)} aria-label={name} className={cn(box, "border-[var(--border)] bg-white text-[var(--foreground)] hover:bg-[var(--surface)]")}>
+        {label}
+      </Link>
+    );
+
   return (
-    <div className="flex items-center justify-between text-xs text-[var(--muted)] pt-3">
+    <nav aria-label="Pages" className="flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--muted)] pt-3">
       <span>
-        Page {page} of {totalPages} · {total} total
+        {total === 0 ? "None" : `Showing ${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, total)} of ${total}`}
       </span>
-      <div className="flex items-center gap-2">
-        <a
-          href={page > 1 ? buildHref(page - 1) : "#"}
-          aria-disabled={page <= 1}
-          className={cn(
-            "px-3 h-8 inline-flex items-center rounded-lg border border-[var(--border)] bg-white",
-            page <= 1 && "pointer-events-none opacity-50"
-          )}
-        >
-          Prev
-        </a>
-        <a
-          href={page < totalPages ? buildHref(page + 1) : "#"}
-          aria-disabled={page >= totalPages}
-          className={cn(
-            "px-3 h-8 inline-flex items-center rounded-lg border border-[var(--border)] bg-white",
-            page >= totalPages && "pointer-events-none opacity-50"
-          )}
-        >
-          Next
-        </a>
-      </div>
-    </div>
+      {last > 1 && (
+        <div className="flex items-center gap-1.5">
+          {link("Prev", page - 1, "Previous page")}
+          {pagesToShow(page, last).map((p, i) => (
+            <span key={p ?? `gap-${i}`} className="hidden sm:inline-flex">
+              {p === null ? (
+                <span className="px-1">…</span>
+              ) : p === page ? (
+                <span aria-current="page" className={cn(box, "border-transparent bg-[var(--color-primary)] font-medium text-white")}>{p}</span>
+              ) : (
+                link(p, p, `Page ${p}`)
+              )}
+            </span>
+          ))}
+          <span className="px-1 sm:hidden">{page} / {last}</span>
+          {link("Next", page + 1, "Next page")}
+        </div>
+      )}
+    </nav>
   );
 }

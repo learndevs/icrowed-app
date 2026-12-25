@@ -36,13 +36,16 @@ interface DeliveryTypeOption {
   description: string | null;
   priceLkr: number;
   eligibleForFreeShipping: boolean;
+  freeWithBankTransfer: boolean;
 }
 
 function computeDeliveryFee(
   type: DeliveryTypeOption,
   cartSubtotal: number,
   freeShippingMinSubtotal: number,
+  paymentMethod: PaymentMethod,
 ): number {
+  if (type.freeWithBankTransfer && paymentMethod === "bank_transfer") return 0;
   if (type.eligibleForFreeShipping && cartSubtotal >= freeShippingMinSubtotal) {
     return 0;
   }
@@ -190,8 +193,11 @@ export default function CheckoutPage() {
 
   const selectedDelivery = deliveryTypes.find((t) => t.id === selectedDeliveryId) ?? null;
   const shippingFee = selectedDelivery
-    ? computeDeliveryFee(selectedDelivery, subtotal, freeShippingMinSubtotal)
+    ? computeDeliveryFee(selectedDelivery, subtotal, freeShippingMinSubtotal, paymentMethod)
     : 0;
+  const bankSavesDelivery =
+    selectedDelivery?.freeWithBankTransfer === true &&
+    computeDeliveryFee(selectedDelivery, subtotal, freeShippingMinSubtotal, "cash_on_delivery") > 0;
   const couponDiscount = coupon?.discount ?? 0;
   const maxPointsForOrder =
     loyalty?.enabled && loyalty.pointValue > 0
@@ -777,6 +783,13 @@ export default function CheckoutPage() {
                             opt,
                             subtotal,
                             freeShippingMinSubtotal,
+                            paymentMethod,
+                          );
+                          const feeWithoutBank = computeDeliveryFee(
+                            opt,
+                            subtotal,
+                            freeShippingMinSubtotal,
+                            "cash_on_delivery",
                           );
                           const priceLabel =
                             fee === 0 ? "Free" : formatPrice(fee);
@@ -810,6 +823,11 @@ export default function CheckoutPage() {
                                   {priceLabel}
                                 </span>
                               </div>
+                              {opt.freeWithBankTransfer && feeWithoutBank > 0 && (
+                                <p className="mt-1.5 text-xs font-medium text-green-700">
+                                  Free with bank transfer, {formatPrice(feeWithoutBank)} with cash on delivery
+                                </p>
+                              )}
                             </button>
                           );
                         })}
@@ -851,7 +869,7 @@ export default function CheckoutPage() {
                           Icon: Banknote,
                           title: "Bank Deposit / Transfer",
                           desc: "Pay via bank transfer — order confirmed within 24 hours of verification",
-                          badge: null,
+                          badge: bankSavesDelivery ? "Free delivery" : null,
                         },
                         {
                           key: "cash_on_delivery" as PaymentMethod,
