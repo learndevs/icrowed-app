@@ -12,6 +12,8 @@ interface Props {
   currentTracking: string;
   currentCourier: string;
   currentAdminNote: string;
+  /** The items are already back in stock. */
+  stockReturned: boolean;
   statuses: readonly string[];
   couriers: string[];
 }
@@ -22,6 +24,7 @@ export function OrderActions({
   currentTracking,
   currentCourier,
   currentAdminNote,
+  stockReturned,
   statuses,
   couriers,
 }: Props) {
@@ -30,9 +33,13 @@ export function OrderActions({
   const [tracking, setTracking] = useState(currentTracking);
   const [courier, setCourier] = useState(currentCourier);
   const [adminNote, setAdminNote] = useState(currentAdminNote);
+  // Not sent yet = the items are still in the shop.
+  const [returnStock, setReturnStock] = useState(["pending", "confirmed", "processing"].includes(currentStatus));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+
+  const ending = status !== currentStatus && (status === "cancelled" || status === "refunded") && !stockReturned;
 
   async function handleSave() {
     setSaving(true);
@@ -42,7 +49,7 @@ export function OrderActions({
       const res = await fetch(`/api/orders/${orderId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status, trackingNumber: tracking, courierName: courier, adminNote }),
+        body: JSON.stringify({ status, trackingNumber: tracking, courierName: courier, adminNote, ...(ending ? { returnStock } : {}) }),
       });
       if (!res.ok) {
         const data = await res.json();
@@ -84,6 +91,21 @@ export function OrderActions({
               ))}
             </select>
           </div>
+
+          {ending && (
+            <label className="sm:col-span-2 flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={returnStock}
+                onChange={(e) => setReturnStock(e.target.checked)}
+              />
+              <span>
+                Put the items back in stock
+                <span className="block text-xs text-[var(--muted)]">Untick if they are damaged or not back in the shop.</span>
+              </span>
+            </label>
+          )}
 
           <div>
             <label className="block text-sm font-medium mb-1">Courier</label>

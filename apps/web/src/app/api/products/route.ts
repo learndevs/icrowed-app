@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getProductsAdmin, createProduct, syncProductVariants } from "@icrowd/database/queries";
+import { getProductsAdmin, createProduct, syncProductVariants, reapplyPosStock } from "@icrowd/database/queries";
 import { requireAdmin } from "@/lib/admin";
 
 function slugify(name: string) {
@@ -95,6 +95,8 @@ export async function POST(req: NextRequest) {
       );
       await syncProductVariants(product.id, normalized);
     }
+
+    await reapplyPosStock(product.id);
 
     return NextResponse.json(product, { status: 201 });
   } catch (err: any) {

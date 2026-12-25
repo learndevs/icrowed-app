@@ -36,10 +36,20 @@ export default async function AdminInventoryPage() {
 
   return (
     <div className="space-y-5">
-      <h2 className="text-xl font-bold">
-        Inventory{" "}
-        <span className="text-sm font-normal text-[var(--muted)]">({rows.length} active products)</span>
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-bold">
+          Inventory{" "}
+          <span className="text-sm font-normal text-[var(--muted)]">({rows.length} active products)</span>
+        </h2>
+        <div className="flex gap-2">
+          <Link href="/admin/inventory/count">
+            <Button size="sm" variant="outline">Store count</Button>
+          </Link>
+          <Link href="/admin/inventory/pos">
+            <Button size="sm" variant="outline">POS connection</Button>
+          </Link>
+        </div>
+      </div>
 
       {/* Summary cards */}
       <div className="grid grid-cols-3 gap-4">

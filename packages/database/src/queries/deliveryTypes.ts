@@ -1,7 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import { db } from "../db";
 import { deliveryTypes } from "../schema";
-import { getOrCreateShippingRates } from "./shippingRates";
+import { getOrCreateShippingRates, type DbExecutor } from "./shippingRates";
 
 export type DeliveryTypeRow = typeof deliveryTypes.$inferSelect;
 
@@ -30,8 +30,8 @@ export async function getAllDeliveryTypes() {
   });
 }
 
-export async function getDeliveryTypeById(id: string) {
-  return db.query.deliveryTypes.findFirst({
+export async function getDeliveryTypeById(id: string, executor: DbExecutor = db) {
+  return executor.query.deliveryTypes.findFirst({
     where: eq(deliveryTypes.id, id),
   });
 }
@@ -59,11 +59,12 @@ export async function getCheckoutDeliveryOptions() {
 export async function computeDeliveryFeeForType(
   deliveryTypeId: string,
   subtotal: number,
+  executor: DbExecutor = db,
 ): Promise<{ fee: number; type: DeliveryTypeRow } | null> {
-  const type = await getDeliveryTypeById(deliveryTypeId);
+  const type = await getDeliveryTypeById(deliveryTypeId, executor);
   if (!type || !type.isActive) return null;
 
-  const rates = await getOrCreateShippingRates();
+  const rates = await getOrCreateShippingRates(executor);
   const fee = computeDeliveryFee({
     priceLkr: Number(type.priceLkr),
     eligibleForFreeShipping: type.eligibleForFreeShipping,

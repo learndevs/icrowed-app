@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Bell, ChevronRight } from "lucide-react";
+import { Bell, ChevronRight, Menu } from "lucide-react";
 
 const ROUTE_LABELS: Record<string, string> = {
   "/admin": "Dashboard",
@@ -50,12 +50,20 @@ export function AdminHeader({ fullName, email, initials }: Props) {
   const pageTitle = crumbs.at(-1)?.label ?? "Admin";
 
   return (
-    <header className="h-16 bg-white border-b border-gray-100 px-6 flex items-center justify-between shrink-0 shadow-sm">
+    <header className="h-16 bg-white border-b border-gray-100 px-4 sm:px-6 flex items-center justify-between shrink-0 shadow-sm">
       {/* Left: breadcrumb */}
       <div className="flex items-center gap-1.5 min-w-0">
+        <button
+          type="button"
+          popoverTarget="admin-nav"
+          aria-label="Open menu"
+          className="lg:hidden w-9 h-9 -ml-2 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
         {crumbs.map((crumb, i) => (
           <div key={crumb.href} className="flex items-center gap-1.5 min-w-0">
-            {i > 0 && <ChevronRight className="w-3.5 h-3.5 text-gray-300 shrink-0" />}
+            {i > 0 && <ChevronRight className="w-3.5 h-3.5 text-gray-300 shrink-0 hidden sm:block" />}
             <span
               className={
                 i === crumbs.length - 1

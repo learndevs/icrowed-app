@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, orders, orderStatusHistory } from "@icrowd/database";
 import { eq } from "drizzle-orm";
-import { reverseOrderLoyalty } from "@icrowd/database/queries";
+import { lockInventory, returnOrderStock, returnsStockByDefault, reverseOrderLoyalty } from "@icrowd/database/queries";
 import { requireAdmin } from "@/lib/admin";
 import { logAudit } from "@/lib/audit";
 import { notifyAdmins } from "@/lib/notify";
@@ -18,7 +18,7 @@ export async function POST(
 
   try {
     const { id } = await params;
-    const { reason, adminNote } = await req.json().catch(() => ({}));
+    const { reason, adminNote, returnStock } = await req.json().catch(() => ({}));
 
     const order = await db.query.orders.findFirst({ where: eq(orders.id, id) });
 
@@ -49,16 +49,21 @@ export async function POST(
     }
 
     // Mark order as refunded in DB
-    const [updated] = await db
-      .update(orders)
-      .set({
-        paymentStatus: "refunded",
-        status: "refunded",
-        adminNote: adminNote ?? order.adminNote,
-        updatedAt: new Date(),
-      })
-      .where(eq(orders.id, id))
-      .returning();
+    const updated = await db.transaction(async (tx) => {
+      await lockInventory(tx);
+      const [row] = await tx
+        .update(orders)
+        .set({
+          paymentStatus: "refunded",
+          status: "refunded",
+          adminNote: adminNote ?? order.adminNote,
+          updatedAt: new Date(),
+        })
+        .where(eq(orders.id, id))
+        .returning();
+      if (returnStock ?? returnsStockByDefault(order.status)) await returnOrderStock(tx, id, order.status);
+      return row;
+    });
 
     // Record in status history
     await db.insert(orderStatusHistory).values({

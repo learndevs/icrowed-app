@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
 import { db, orders, orderStatusHistory } from "@icrowd/database";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import Stripe from "stripe";
 import { sendEmail } from "@/lib/email";
 import { paymentConfirmedTemplate } from "@/lib/email-templates/paymentConfirmed";
@@ -32,7 +32,8 @@ export async function POST(req: NextRequest) {
         if (orderNumber) {
           const [updated] = await db
             .update(orders)
-            .set({ paymentStatus: "paid", status: "confirmed" })
+            // Paid after it was cancelled: stays cancelled (its stock is back), so staff can refund it.
+            .set({ paymentStatus: "paid", status: sql`case when ${orders.status} = 'cancelled' then ${orders.status} else 'confirmed' end` })
             .where(eq(orders.orderNumber, orderNumber))
             .returning();
 

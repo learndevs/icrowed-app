@@ -107,7 +107,12 @@ export function AdminSidebar({ fullName, email, initials }: Readonly<Props>) {
   }
 
   return (
-    <aside className="w-64 shrink-0 flex flex-col bg-white border-r border-gray-100 overflow-hidden">
+    // Small screens: a popover opened by the header's menu button. Large screens: always there.
+    <aside
+      id="admin-nav"
+      popover="auto"
+      className="hidden open:flex lg:flex fixed lg:static inset-y-0 left-0 right-auto h-dvh lg:h-auto w-64 shrink-0 flex-col bg-white border-r border-gray-100 overflow-hidden backdrop:bg-black/40"
+    >
       {/* Logo */}
       <div className="h-16 px-5 flex items-center gap-3 border-b border-gray-100 shrink-0">
         <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center shadow-sm">
@@ -135,6 +140,10 @@ export function AdminSidebar({ fullName, email, initials }: Readonly<Props>) {
                   <Link
                     key={href}
                     href={href}
+                    onClick={(e) => {
+                      const nav = e.currentTarget.closest<HTMLElement>("[popover]");
+                      if (nav?.matches(":popover-open")) nav.hidePopover();
+                    }}
                     className={cn(
                       "group relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-150",
                       active

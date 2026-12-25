@@ -25,3 +25,5 @@ export * from "./spin_game";
 export * from "./gallery_images";
 export * from "./referrals";
 export * from "./price_pages";
+export * from "./pos_sync";
+export * from "./store_counts";

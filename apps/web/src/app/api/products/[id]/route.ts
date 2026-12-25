@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@icrowd/database";
 import { products, categories, brands, productImages } from "@icrowd/database";
 import { eq } from "drizzle-orm";
-import { updateProduct, deleteProduct, listVariantsForProduct, syncProductVariants } from "@icrowd/database/queries";
+import { updateProduct, deleteProduct, listVariantsForProduct, syncProductVariants, posManagedCodes, reapplyPosStock } from "@icrowd/database/queries";
 import { requireAdmin } from "@/lib/admin";
 import {
   deleteAllProductImagesForProduct,
@@ -46,7 +46,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
     const variants = await listVariantsForProduct(id);
-    return NextResponse.json({ ...row, variants });
+    return NextResponse.json({ ...row, variants, posManagedCodes: await posManagedCodes(id) });
   } catch (err) {
     console.error("[GET /api/products/[id]]", err);
     return NextResponse.json({ error: "Failed to fetch product" }, { status: 500 });
@@ -120,6 +120,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       );
       await syncProductVariants(id, normalized);
     }
+
+    await reapplyPosStock(id);
 
     const variants = await listVariantsForProduct(id);
     return NextResponse.json({ ...product, variants });

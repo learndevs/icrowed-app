@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, orders, orderStatusHistory } from "@icrowd/database";
 import { eq } from "drizzle-orm";
-import { awardPointsForOrder, reverseOrderLoyalty } from "@icrowd/database/queries";
+import {
+  awardPointsForOrder,
+  lockInventory,
+  returnOrderStock,
+  returnsStockByDefault,
+  reverseOrderLoyalty,
+} from "@icrowd/database/queries";
 import { requireAdmin } from "@/lib/admin";
 import { logAudit } from "@/lib/audit";
 import { sendEmail } from "@/lib/email";
@@ -37,9 +43,7 @@ export async function PATCH(
   try {
     const { id } = await params;
     const body = await req.json();
-    const { status, trackingNumber, courierName, adminNote, changedBy } = body;
-
-    const before = await db.query.orders.findFirst({ where: eq(orders.id, id) });
+    const { status, trackingNumber, courierName, adminNote, changedBy, returnStock } = body;
 
     const updateData: Record<string, unknown> = { updatedAt: new Date() };
     if (status !== undefined)         updateData.status = status;
@@ -48,12 +52,26 @@ export async function PATCH(
     if (adminNote !== undefined)      updateData.adminNote = adminNote || null;
     if (status === "delivered")       updateData.deliveredAt = new Date();
 
-    const [updated] = await db
-      .update(orders)
-      .set(updateData)
-      .where(eq(orders.id, id))
-      .returning();
+    const ended = status === "cancelled" || status === "refunded";
+    const { before, updated } = await db.transaction(async (tx) => {
+      await lockInventory(tx);
+      const before = await tx.query.orders.findFirst({ where: eq(orders.id, id) });
+      if (!before) return { before, updated: undefined };
+      if (status !== undefined && !ended && before.stockReturnedAt) return { before, updated: null };
 
+      const [updated] = await tx.update(orders).set(updateData).where(eq(orders.id, id)).returning();
+      if (ended && status !== before.status && (returnStock ?? returnsStockByDefault(before.status))) {
+        await returnOrderStock(tx, id, before.status);
+      }
+      return { before, updated };
+    });
+
+    if (updated === null) {
+      return NextResponse.json(
+        { error: "This order's items were put back in stock, so it can't be reopened. Create a new order instead." },
+        { status: 409 },
+      );
+    }
     if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
     // Record status change in history when status actually changed
@@ -71,7 +89,7 @@ export async function PATCH(
       try {
         if (status === "delivered") {
           await awardPointsForOrder(id);
-        } else if (status === "cancelled" || status === "refunded") {
+        } else if (ended) {
           await reverseOrderLoyalty(id);
         }
       } catch (err) {
@@ -173,7 +191,12 @@ export async function DELETE(
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
-    await db.delete(orders).where(eq(orders.id, id));
+    await db.transaction(async (tx) => {
+      await lockInventory(tx);
+      const current = await tx.query.orders.findFirst({ where: eq(orders.id, id) });
+      if (current && returnsStockByDefault(current.status)) await returnOrderStock(tx, id, current.status);
+      await tx.delete(orders).where(eq(orders.id, id));
+    });
 
     await logAudit({
       actor: { userId: auth.userId, email: auth.email },

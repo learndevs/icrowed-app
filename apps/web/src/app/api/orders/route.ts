@@ -12,6 +12,8 @@ import {
   computeRedemption,
   getLoyaltyBalance,
   getLoyaltySettings,
+  lockInventory,
+  recordOrderSale,
   redeemPointsForOrder,
   LoyaltyError,
 } from "@icrowd/database/queries";
@@ -104,6 +106,7 @@ export async function POST(req: NextRequest) {
 
     const { order, preparedItems, subtotal, validatedShippingCost, deliveryType, finalDiscount, total } =
       await db.transaction(async (tx) => {
+        await lockInventory(tx); // first: see its comment. Everything below must use tx
         const preparedItems = await prepareAndReserveOrderItems(items, tx);
 
         const subtotal = preparedItems.reduce(
@@ -111,7 +114,7 @@ export async function POST(req: NextRequest) {
           0,
         );
 
-        const deliveryResult = await computeDeliveryFeeForType(deliveryTypeId, subtotal);
+        const deliveryResult = await computeDeliveryFeeForType(deliveryTypeId, subtotal, tx);
         if (!deliveryResult) {
           throw new OrderItemError("Invalid delivery type");
         }
@@ -204,6 +207,8 @@ export async function POST(req: NextRequest) {
             })),
           );
         }
+
+        await recordOrderSale(tx, inserted.id, orderNumber);
 
         if (userId && redemption.points > 0) {
           await redeemPointsForOrder(tx, {
