@@ -104,7 +104,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(product, { status: 201 });
   } catch (err: any) {
     console.error("[POST /api/products]", err);
-    if (err?.code === "23505") {
+    if ((err?.cause ?? err)?.code === "23505") {
       return NextResponse.json({ error: "A product with that slug or SKU already exists" }, { status: 409 });
     }
     return NextResponse.json({ error: "Failed to create product" }, { status: 500 });

@@ -127,7 +127,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     return NextResponse.json({ ...product, variants });
   } catch (err: any) {
     console.error("[PUT /api/products/[id]]", err);
-    if (err?.code === "23505") {
+    if ((err?.cause ?? err)?.code === "23505") {
       return NextResponse.json({ error: "Slug or SKU already in use" }, { status: 409 });
     }
     return NextResponse.json({ error: "Failed to update product" }, { status: 500 });
