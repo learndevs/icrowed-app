@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* A screen clearly wider than tall: room for text beside a photo. */
+@custom-variant wide (@media (min-width: 768px) and (min-aspect-ratio: 3/2));
+
 /* ================================================
    BRAND COLOR VARIABLES — change these to retheme
    ================================================ */

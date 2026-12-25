@@ -1,134 +1,102 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-const HERO_HEIGHT =
-  "h-[480px] sm:h-[520px] lg:h-[560px]";
+/* Full-width bands, each as tall as the screen below the menu. The photo fades into the band colour
+   behind the text. `wide` (globals.css) puts them side by side; upright and squarish screens stack them. */
+const BAND = "relative overflow-hidden h-[calc(100svh-3.5rem)] sm:h-[calc(100svh-4rem)] min-h-[520px]";
+const INNER = "relative mx-auto flex h-full max-w-[1400px] px-5 pt-10 text-center wide:items-center wide:pt-0 wide:text-left lg:px-8";
+const TITLE = "text-5xl font-black leading-none tracking-tight lg:text-6xl xl:text-7xl";
+const PHOTO = "absolute inset-x-0 bottom-0 max-h-[62%] [mask-image:linear-gradient(to_bottom,transparent,#000_30%)] wide:inset-y-0 wide:max-h-none";
 
-/* Shared CTA row */
-function HeroButtons({
-  contactHref,
-  buyHref,
-  buyVariant = "outline",
-}: {
-  contactHref: string;
-  buyHref: string;
-  buyVariant?: "outline" | "outline-light";
-}) {
+type HeroLink = { href: string; label: string };
+
+function HeroLinks({ shop, more, dark = false }: { shop: HeroLink; more: HeroLink; dark?: boolean }) {
   return (
-    <div className="flex items-center justify-center gap-3 mt-6">
+    <div className="mt-6 flex flex-col items-center gap-4 wide:items-start lg:mt-8 lg:wide:flex-row lg:wide:items-center lg:wide:gap-6">
       <Link
-        href={contactHref}
-        className="inline-flex items-center justify-center rounded-full bg-zinc-900 px-8 py-3 type-link text-white hover:bg-zinc-700 transition-colors active:scale-[0.97]"
+        href={shop.href}
+        className={cn(
+          "type-link inline-flex w-full max-w-sm items-center justify-center gap-2 rounded-full px-8 py-3.5 transition-colors active:scale-[0.97] wide:w-auto",
+          dark ? "bg-white text-zinc-900 hover:bg-zinc-200" : "bg-zinc-900 text-white hover:bg-zinc-700",
+        )}
       >
-        Contact us
+        {shop.label} <ArrowUpRight className="h-4 w-4" />
       </Link>
       <Link
-        href={buyHref}
-        className={`inline-flex items-center justify-center rounded-full border-2 px-8 py-3 type-link transition-colors active:scale-[0.97] ${
-          buyVariant === "outline-light"
-            ? "border-zinc-800/60 bg-white/30 backdrop-blur-sm text-zinc-900 hover:bg-zinc-900 hover:text-white"
-            : "border-zinc-800 bg-transparent text-zinc-900 hover:bg-zinc-900 hover:text-white"
-        }`}
+        href={more.href}
+        className={cn("type-link underline underline-offset-4", dark ? "text-zinc-200 hover:text-white" : "text-zinc-700 hover:text-zinc-950")}
       >
-        Buy
+        {more.label}
       </Link>
     </div>
   );
 }
 
-/** ─── Phone slide ──────────────────────────────────────────────────────────── */
 function PhoneHero() {
   return (
-    <div
-      className={`relative overflow-hidden bg-white flex flex-col items-center sm:rounded-[2rem] sm:shadow-[0_8px_32px_rgba(0,0,0,0.08)] ${HERO_HEIGHT}`}
-    >
-      {/* Text */}
-      <div className="relative z-10 flex flex-col items-center text-center px-6 pt-10 sm:pt-12">
-        <h2 className="type-hero-title text-zinc-900">
-          Phones
-        </h2>
-        <p className="type-hero-subtitle mt-2 text-zinc-500 whitespace-nowrap">
-          Premium Phones. Best Prices in Sri Lanka
-        </p>
-        <HeroButtons contactHref="/contact" buyHref="/categories/phones" />
-        <Link
-          href="/iphone-price-sri-lanka"
-          className="mt-3 text-xs font-medium text-zinc-500 underline hover:text-zinc-800"
-        >
-          See iPhone prices in Sri Lanka
-        </Link>
-      </div>
-
-      {/* iPhone image at bottom */}
-      <div className="absolute bottom-0 left-0 right-0 h-[60%]">
+    <section className={cn(BAND, "bg-[#050100] text-white")}>
+      <div className={cn(PHOTO, "h-[62%] wide:h-full wide:right-[18%] 2xl:wide:right-[26%] wide:[mask-image:linear-gradient(to_left,transparent,#000_25%)]")}>
         <Image
-          src="/home/hero/phone.png"
-          alt="Premium smartphones"
+          src="/home/hero/phones-wide.webp"
+          alt="Orange iPhone Pro held in a hand"
           fill
-          className="object-contain object-bottom"
+          sizes="100vw"
+          className="object-cover object-[50%_20%]"
           priority
         />
       </div>
-    </div>
-  );
-}
-
-/** ─── Drone slide ──────────────────────────────────────────────────────────── */
-function DroneHero() {
-  return (
-    <div
-      className={`relative overflow-hidden sm:rounded-[2rem] sm:shadow-[0_8px_32px_rgba(0,0,0,0.10)] ${HERO_HEIGHT}`}
-    >
-      {/* Full-bleed background */}
-      <Image
-        src="/home/hero/drone.png"
-        alt="DJI Drone"
-        fill
-        className="object-cover object-center"
-        priority
-      />
-
-      {/* Light gradient at top for text legibility */}
-      <div className="absolute inset-0 bg-gradient-to-b from-sky-100/75 via-sky-50/30 to-transparent pointer-events-none" />
-
-      {/* Text */}
-      <div className="relative z-10 flex flex-col items-center text-center px-6 pt-10 sm:pt-12">
-        {/* DJI logo + heading */}
-        <div className="flex items-center justify-center gap-2.5">
-          <div className="relative h-7 w-16 sm:h-8 sm:w-20 shrink-0">
-            <Image
-              src="/home/hero/dji-logo.png"
-              alt="DJI"
-              fill
-              className="object-contain"
-            />
-          </div>
-          <h2 className="type-hero-title text-zinc-900">
-            Drones
-          </h2>
+      <div className={INNER}>
+        <div className="w-full wide:ml-auto wide:w-[37%]">
+          <h2 className={TITLE}>Phones</h2>
+          <p className="mt-3 text-base text-zinc-300 lg:text-lg">Premium phones. Best prices in Sri Lanka</p>
+          <HeroLinks
+            dark
+            shop={{ href: "/categories/phones", label: "Shop phones" }}
+            more={{ href: "/iphone-price-sri-lanka", label: "See iPhone prices" }}
+          />
         </div>
-        <p className="type-hero-subtitle mt-2 text-zinc-700 max-w-[260px]">
-          Best place to buy drone products
-        </p>
-        <HeroButtons
-          contactHref="/contact"
-          buyHref="/categories/drones"
-          buyVariant="outline-light"
-        />
-      </div>
-    </div>
-  );
-}
-
-/** ─── Exported hero wrapper ────────────────────────────────────────────────── */
-/** flushTop: drop the top padding when the carousel band sits directly above. */
-export function HomeHero({ flushTop = false }: { flushTop?: boolean }) {
-  return (
-    <section className="sm:bg-gradient-to-b sm:from-white sm:to-sky-100">
-      <div className={`flex flex-col gap-0 sm:gap-4 sm:px-5 ${flushTop ? "" : "sm:pt-5"} sm:pb-6 lg:px-8 max-w-[1400px] lg:mx-auto`}>
-        <PhoneHero />
-        <DroneHero />
       </div>
     </section>
+  );
+}
+
+function DroneHero() {
+  return (
+    <section className={cn(BAND, "bg-[#eeecee] text-zinc-900")}>
+      <div className={cn(PHOTO, "w-full aspect-[6/5] bottom-[12%] [mask-image:linear-gradient(to_bottom,transparent,#000_30%,#000_75%,transparent)] wide:w-auto wide:aspect-auto wide:left-[32%] wide:right-[-12%] wide:h-[112%] wide:[mask-image:linear-gradient(to_right,transparent,#000_20%)]")}>
+        <Image
+          src="/home/hero/drones-wide.webp"
+          alt="DJI drone in flight"
+          fill
+          sizes="100vw"
+          className="object-cover object-[25%_60%] wide:object-[40%_30%]"
+        />
+      </div>
+      <div className={INNER}>
+        <div className="w-full wide:w-[37%]">
+          <div className="flex items-center justify-center gap-3 wide:justify-start">
+            <Image src="/home/hero/dji-logo.png" alt="DJI" width={112} height={44} className="h-8 w-16 object-contain lg:h-11 lg:w-24" />
+            <h2 className={TITLE}>Drones</h2>
+          </div>
+          <p className="mt-3 text-base text-zinc-700 lg:text-lg">Capture Sri Lanka from the sky</p>
+          <HeroLinks
+            shop={{ href: "/categories/drones", label: "Shop drones" }}
+            more={{ href: "/contact", label: "Contact us" }}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The Phones and Drones headers on the home page, one screen each. */
+export function HomeHero() {
+  return (
+    <>
+      <PhoneHero />
+      <DroneHero />
+    </>
   );
 }

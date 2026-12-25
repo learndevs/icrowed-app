@@ -159,7 +159,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      <HomeHero flushTop={heroSlides.length > 0} />
+      <HomeHero />
 
       <CategoryShowcaseCards />
 
