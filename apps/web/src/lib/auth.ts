@@ -15,7 +15,7 @@ import {
 } from "@icrowd/database";
 import { sendEmail } from "@/lib/email";
 import { baseTemplate, button } from "@/lib/email-templates/base";
-import { isStaffCodeSignIn, isStaffRole, staffSessionAllowed } from "@/lib/staff-2fa";
+import { isStaffCodeSignIn, isStaffRole, staff2faRequired, staffSessionAllowed } from "@/lib/staff-2fa";
 
 const baseURL =
   process.env.BETTER_AUTH_URL?.trim() ||
@@ -164,7 +164,8 @@ export const auth = betterAuth({
   },
   plugins: [
     // Authenticator-app codes. Only staff are made to set it up (see admin-auth.ts); 5 wrong codes end the attempt.
-    twoFactor({ issuer: "iCrowd Admin" }),
+    // Left out under `next dev`, so the password alone signs staff in.
+    ...(staff2faRequired() ? [twoFactor({ issuer: "iCrowd Admin" })] : []),
     nextCookies(),
   ],
 });

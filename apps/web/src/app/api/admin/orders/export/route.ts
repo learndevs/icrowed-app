@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, orders } from "@icrowd/database";
-import { and, desc, eq, gte, lte, SQL } from "drizzle-orm";
+import { desc } from "drizzle-orm";
 import { requireAdmin } from "@/lib/admin";
+import { orderWhere, readOrderFilters } from "@/lib/order-filters";
 
 function csvEscape(v: unknown): string {
   if (v == null) return "";
@@ -14,22 +15,12 @@ export async function GET(req: NextRequest) {
   const auth = await requireAdmin();
   if (auth instanceof NextResponse) return auth;
 
-  const sp = req.nextUrl.searchParams;
-  const status = sp.get("status");
-  const from = sp.get("from");
-  const to = sp.get("to");
-
-  const conds: SQL[] = [];
-  if (status) {
-    conds.push(eq(orders.status, status as typeof orders.$inferSelect.status));
-  }
-  if (from) conds.push(gte(orders.createdAt, new Date(from)));
-  if (to) conds.push(lte(orders.createdAt, new Date(to)));
+  const where = orderWhere(readOrderFilters(Object.fromEntries(req.nextUrl.searchParams)));
 
   const rows = await db
     .select()
     .from(orders)
-    .where(conds.length ? and(...conds) : undefined)
+    .where(where)
     .orderBy(desc(orders.createdAt))
     .limit(10000);
 

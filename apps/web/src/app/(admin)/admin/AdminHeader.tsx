@@ -1,25 +1,13 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { Bell, ChevronRight, Menu } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { ArrowLeft, ChevronRight, LogOut, Menu } from "lucide-react";
+import { PAGE_LABELS } from "./admin-nav";
 
-const ROUTE_LABELS: Record<string, string> = {
-  "/admin": "Dashboard",
-  "/admin/analytics": "Analytics",
-  "/admin/products": "Products",
-  "/admin/categories": "Categories",
-  "/admin/brands": "Brands",
-  "/admin/inventory": "Inventory",
-  "/admin/orders": "Orders",
-  "/admin/customers": "Customers",
-  "/admin/reviews": "Reviews",
-  "/admin/offers": "Offers & Banners",
-  "/admin/coupons": "Coupons",
-  "/admin/email-templates": "Email Templates",
-  "/admin/admins": "Admin Users",
-  "/admin/audit-log": "Audit Log",
-  "/admin/settings": "Settings",
-};
+/** An order or product id in the address says nothing to a person. */
+const isId = (seg: string) => /^\d+$|^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(seg);
 
 function useBreadcrumbs() {
   const pathname = usePathname();
@@ -29,10 +17,10 @@ function useBreadcrumbs() {
   let path = "";
   for (const seg of segments) {
     path += `/${seg}`;
-    const label = ROUTE_LABELS[path];
+    const label = PAGE_LABELS.get(path) ?? (isId(seg) ? "Details" : undefined);
     if (label) crumbs.push({ label, href: path });
     else if (!seg.startsWith("[")) {
-      const formatted = seg.charAt(0).toUpperCase() + seg.slice(1).replace(/-/g, " ");
+      const formatted = seg.charAt(0).toUpperCase() + seg.slice(1).replace(/[-_]/g, " ");
       crumbs.push({ label: formatted, href: path });
     }
   }
@@ -47,7 +35,13 @@ type Props = {
 
 export function AdminHeader({ fullName, email, initials }: Props) {
   const crumbs = useBreadcrumbs();
-  const pageTitle = crumbs.at(-1)?.label ?? "Admin";
+  const router = useRouter();
+
+  async function handleSignOut() {
+    await fetch("/api/admin/auth/logout", { method: "POST" });
+    router.push("/admin/login");
+    router.refresh();
+  }
 
   return (
     <header className="h-16 bg-white border-b border-gray-100 px-4 sm:px-6 flex items-center justify-between shrink-0 shadow-sm">
@@ -61,6 +55,9 @@ export function AdminHeader({ fullName, email, initials }: Props) {
         >
           <Menu className="w-5 h-5" />
         </button>
+        <Link href="/admin" aria-label="iCrowd admin dashboard" className="lg:hidden shrink-0">
+          <Image src="/icrowd-navbar-logo.png" alt="" width={160} height={67} className="h-9 w-auto" />
+        </Link>
         {crumbs.map((crumb, i) => (
           <div key={crumb.href} className="flex items-center gap-1.5 min-w-0">
             {i > 0 && <ChevronRight className="w-3.5 h-3.5 text-gray-300 shrink-0 hidden sm:block" />}
@@ -79,30 +76,42 @@ export function AdminHeader({ fullName, email, initials }: Props) {
 
       {/* Right: actions + user */}
       <div className="flex items-center gap-2 shrink-0">
-        {/* Notification bell */}
         <button
           type="button"
-          className="relative w-9 h-9 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
-          aria-label="Notifications"
+          popoverTarget="admin-account"
+          aria-label="Your account"
+          className="flex items-center gap-2.5 rounded-lg p-1 hover:bg-gray-50"
         >
-          <Bell className="w-4 h-4" />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-indigo-500 rounded-full ring-2 ring-white" />
+          <span className="text-right hidden sm:block">
+            <span className="block text-sm font-medium text-gray-800 leading-none">{fullName ?? "Admin"}</span>
+            <span className="block text-xs text-gray-400 mt-0.5">{email}</span>
+          </span>
+          <span className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-xs font-bold text-white shadow-sm">
+            {initials}
+          </span>
         </button>
 
-        {/* Divider */}
-        <div className="w-px h-6 bg-gray-200 mx-1" />
-
-        {/* User info */}
-        <div className="flex items-center gap-2.5">
-          <div className="text-right hidden sm:block">
-            <p className="text-sm font-medium text-gray-800 leading-none">
-              {fullName ?? "Admin"}
-            </p>
-            <p className="text-xs text-gray-400 mt-0.5">{email}</p>
+        <div
+          id="admin-account"
+          popover="auto"
+          className="fixed inset-auto top-15 right-4 sm:right-6 m-0 w-60 max-w-[calc(100vw-2rem)] rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg"
+        >
+          <div className="border-b border-gray-100 px-3 pt-1.5 pb-2.5 mb-1.5">
+            <p className="text-sm font-medium text-gray-900 truncate">{fullName ?? "Admin"}</p>
+            <p className="text-xs text-gray-500 truncate">{email}</p>
           </div>
-          <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-xs font-bold text-white shadow-sm">
-            {initials}
-          </div>
+          <Link href="/" className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm text-gray-700 hover:bg-gray-50">
+            <ArrowLeft className="w-4 h-4" />
+            Back to Store
+          </Link>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm text-gray-700 hover:text-red-600 hover:bg-red-50"
+          >
+            <LogOut className="w-4 h-4" />
+            Sign out
+          </button>
         </div>
       </div>
     </header>

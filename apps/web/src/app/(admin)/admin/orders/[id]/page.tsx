@@ -65,7 +65,7 @@ export default async function AdminOrderDetailPage({
               <h2 className="text-xl font-bold font-mono">{order.orderNumber}</h2>
               <Badge variant={STATUS_BADGE[order.status] ?? "default"}>{order.status}</Badge>
               <Badge variant={order.paymentStatus === "paid" ? "success" : order.paymentStatus === "failed" ? "error" : "warning"}>
-                {order.paymentStatus}
+                payment {order.paymentStatus}
               </Badge>
             </div>
             <p className="text-sm text-[var(--muted)] mt-0.5">

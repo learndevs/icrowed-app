@@ -29,23 +29,24 @@ export function RevenueChart({ data }: { data: Point[] }) {
           <CartesianGrid strokeDasharray="3 3" stroke="#eef2f7" />
           <XAxis dataKey="day" tickFormatter={(d) => d.slice(5)} fontSize={11} />
           <YAxis yAxisId="left" fontSize={11} />
-          <YAxis yAxisId="right" orientation="right" fontSize={11} />
+          <YAxis yAxisId="right" orientation="right" fontSize={11} allowDecimals={false} />
           <Tooltip
+            itemStyle={{ color: "#374151" }}
             formatter={(value, name) => {
               const v = Number(value);
-              return name === "revenue"
+              return name === "Revenue"
                 ? [`LKR ${v.toLocaleString()}`, "Revenue"]
                 : [String(v), "Orders"];
             }}
           />
-          <Legend />
-          <Bar yAxisId="right" dataKey="orderCount" name="Orders" fill="#dbeafe" />
+          <Legend formatter={(value) => <span className="text-xs text-gray-700">{value}</span>} />
+          <Bar yAxisId="right" dataKey="orderCount" name="Orders" fill="#b8d8f2" />
           <Line
             yAxisId="left"
             type="monotone"
             dataKey="revenue"
             name="Revenue"
-            stroke="#2563eb"
+            stroke="#004b87"
             strokeWidth={2}
             dot={false}
           />

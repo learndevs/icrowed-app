@@ -23,13 +23,9 @@ export function DateRangePicker() {
   function setRange(key: string) {
     const params = new URLSearchParams(searchParams.toString());
     params.set("range", key);
-    if (key !== "custom") {
-      params.delete("from");
-      params.delete("to");
-      setCustomOpen(false);
-    } else {
-      setCustomOpen(true);
-    }
+    params.delete("from");
+    params.delete("to");
+    setCustomOpen(false);
     router.push(`${pathname}?${params.toString()}`);
   }
 
@@ -51,7 +47,7 @@ export function DateRangePicker() {
           onClick={() => setRange(p.key)}
           className={cn(
             "h-8 px-3 rounded-lg text-xs font-medium border",
-            current === p.key
+            !customOpen && current === p.key
               ? "bg-[var(--color-primary)] text-white border-[var(--color-primary)]"
               : "bg-white border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--surface)]"
           )}
@@ -60,10 +56,10 @@ export function DateRangePicker() {
         </button>
       ))}
       <button
-        onClick={() => setRange("custom")}
+        onClick={() => setCustomOpen(true)}
         className={cn(
           "h-8 px-3 rounded-lg text-xs font-medium border",
-          current === "custom"
+          customOpen
             ? "bg-[var(--color-primary)] text-white border-[var(--color-primary)]"
             : "bg-white border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--surface)]"
         )}
@@ -71,7 +67,7 @@ export function DateRangePicker() {
         Custom
       </button>
       {customOpen && (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="date"
             className="h-8 px-2 rounded-lg border border-[var(--border)] text-xs"

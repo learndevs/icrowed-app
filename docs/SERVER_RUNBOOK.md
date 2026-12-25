@@ -259,6 +259,8 @@ If you see a login you don't recognise, rotate every secret in `apps/web/.env`:
 
 Every admin/operator account must set up an authenticator app (`/admin/two-factor-setup`) before the admin opens. Sign-in is password → 6-digit code; admin access lasts 12 hours, then both are needed again. Google sign-in is refused for staff accounts.
 
+Local development (`npm run dev`) skips the code: the password is enough. Never run the dev server on the VPS.
+
 **A staff member lost their phone and their backup codes.** Reset their 2FA on the server; at the next sign-in they set it up again:
 
 ```bash

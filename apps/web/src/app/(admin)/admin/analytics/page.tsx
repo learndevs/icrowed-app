@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/Card";
 import { StatCard } from "@/components/ui/StatCard";
 import { DateRangePicker } from "@/components/ui/DateRangePicker";
-import { rangeToDates } from "@/lib/date-range";
+import { rangeLabel, rangeToDates } from "@/lib/date-range";
 import { RevenueChart } from "@/components/admin/RevenueChart";
 import { StatusDonut } from "@/components/admin/StatusDonut";
 import { PaymentSplit } from "@/components/admin/PaymentSplit";
@@ -63,15 +63,14 @@ export default async function AnalyticsPage({
         <div>
           <h2 className="text-xl font-bold">Analytics</h2>
           <p className="text-sm text-muted mt-1">
-            {range.from.toLocaleDateString("en-LK")} —{" "}
-            {range.to.toLocaleDateString("en-LK")}
+            {rangeLabel(range)}
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <DateRangePicker />
           <Link
             href={exportHref}
-            className="inline-flex items-center gap-1 h-8 px-3 rounded-lg text-xs font-medium bg-white border border-[var(--border)] hover:bg-[var(--surface)]"
+            className="inline-flex shrink-0 items-center gap-1 h-8 px-3 rounded-lg text-xs font-medium bg-white border border-[var(--border)] hover:bg-[var(--surface)]"
           >
             <Download className="w-3.5 h-3.5" />
             Export CSV
@@ -79,7 +78,7 @@ export default async function AnalyticsPage({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           label="Revenue"
           value={formatPrice(kpis.revenue)}
@@ -90,7 +89,7 @@ export default async function AnalyticsPage({
           label="Orders"
           value={String(kpis.ordersCount)}
           icon={<Receipt className="w-5 h-5" />}
-          color="text-blue-600 bg-blue-50"
+          color="text-indigo-600 bg-indigo-50"
         />
         <StatCard
           label="Avg Order Value"
@@ -102,7 +101,7 @@ export default async function AnalyticsPage({
           label="New Customers"
           value={String(kpis.newCustomers)}
           icon={<Users className="w-5 h-5" />}
-          color="text-purple-600 bg-purple-50"
+          color="text-indigo-600 bg-indigo-50"
         />
         <StatCard
           label="Refunds"
@@ -229,7 +228,7 @@ export default async function AnalyticsPage({
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="card-table w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-[var(--muted)] border-b border-[var(--border)]">
                     <th className="pb-3 pr-4 font-medium">Product</th>
@@ -250,10 +249,10 @@ export default async function AnalyticsPage({
                           {p.name}
                         </Link>
                       </td>
-                      <td className="py-2 pr-4 font-mono text-xs">{p.sku}</td>
-                      <td className="py-2 pr-4 font-medium">{p.stock}</td>
-                      <td className="py-2 pr-4 text-[var(--muted)]">{p.threshold}</td>
-                      <td className="py-2 pr-4">{formatPrice(Number(p.price))}</td>
+                      <td data-label="SKU" className="py-2 pr-4 font-mono text-xs">{p.sku}</td>
+                      <td data-label="Stock" className="py-2 pr-4 font-medium">{p.stock}</td>
+                      <td data-label="Threshold" className="py-2 pr-4 text-[var(--muted)]">{p.threshold}</td>
+                      <td data-label="Price" className="py-2 pr-4">{formatPrice(Number(p.price))}</td>
                     </tr>
                   ))}
                 </tbody>

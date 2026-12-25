@@ -56,7 +56,7 @@ export default async function AdminReferralsPage() {
           <p className="px-5 py-10 text-center text-sm text-gray-500">No referrals yet.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="card-table w-full text-sm">
               <thead className="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
                 <tr>
                   <th className="px-5 py-3 font-medium">Inviter</th>
@@ -75,17 +75,17 @@ export default async function AdminReferralsPage() {
                         <p className="font-medium text-gray-900">{r.inviterName || "—"}</p>
                         <p className="text-xs text-gray-500">{r.inviterEmail}</p>
                       </td>
-                      <td className="px-5 py-3">
+                      <td data-label="Friend" className="px-5 py-3">
                         <p className="font-medium text-gray-900">{r.friendName || "—"}</p>
                         <p className="text-xs text-gray-500">{r.friendEmail}</p>
                       </td>
-                      <td className="px-5 py-3 text-gray-600">
+                      <td data-label="Joined" className="px-5 py-3 text-gray-600">
                         {new Date(r.createdAt).toLocaleDateString("en-LK", { day: "numeric", month: "short", year: "numeric" })}
                       </td>
-                      <td className="px-5 py-3">
+                      <td data-label="Status" className="px-5 py-3">
                         <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${s.cls}`}>{s.label}</span>
                       </td>
-                      <td className="px-5 py-3 text-right font-medium text-gray-900">
+                      <td data-label="Points (inviter / friend)" className="px-5 py-3 text-right font-medium text-gray-900">
                         {r.status === "rewarded" || r.status === "reversed" ? `${r.inviterPoints} / ${r.friendPoints}` : "—"}
                       </td>
                     </tr>

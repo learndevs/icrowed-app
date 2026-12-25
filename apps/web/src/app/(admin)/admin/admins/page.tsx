@@ -37,7 +37,7 @@ export default async function AdminUsersPage() {
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="card-table w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-[var(--muted)] border-b border-[var(--border)]">
                     <th className="pb-3 pr-4 font-medium">Name</th>
@@ -59,25 +59,25 @@ export default async function AdminUsersPage() {
                           <span>{p.fullName ?? "—"}</span>
                         </div>
                       </td>
-                      <td className="py-3 pr-4 text-[var(--muted)]">{p.email}</td>
-                      <td className="py-3 pr-4">
+                      <td data-label="Email" className="py-3 pr-4 text-[var(--muted)]">{p.email}</td>
+                      <td data-label="Role" className="py-3 pr-4">
                         <Badge
                           variant={p.role === "admin" ? "success" : "primary"}
                         >
                           {p.role}
                         </Badge>
                       </td>
-                      <td className="py-3 pr-4">
+                      <td data-label="Status" className="py-3 pr-4">
                         {p.isActive ? (
                           <Badge variant="success">Active</Badge>
                         ) : (
                           <Badge variant="error">Inactive</Badge>
                         )}
                       </td>
-                      <td className="py-3 pr-4 text-[var(--muted)]">
+                      <td data-label="Created" className="py-3 pr-4 text-[var(--muted)]">
                         {formatDate(p.createdAt)}
                       </td>
-                      <td className="py-3">
+                      <td data-actions className="py-3">
                         <Link
                           href={`/admin/customers/${p.id}`}
                           className="text-xs text-[var(--color-primary)] hover:underline"

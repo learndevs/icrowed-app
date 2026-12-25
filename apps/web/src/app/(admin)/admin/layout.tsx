@@ -33,12 +33,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     : (staff.email[0] ?? "A").toUpperCase();
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50">
-      <AdminSidebar
-        fullName={profile?.fullName ?? null}
-        email={staff.email}
-        initials={initials}
-      />
+    <div className="admin-theme flex h-dvh overflow-hidden bg-slate-50">
+      <AdminSidebar />
 
       <div className="flex-1 flex flex-col overflow-hidden">
         <AdminHeader

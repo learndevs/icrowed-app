@@ -7,17 +7,26 @@ import {
 } from "@icrowd/database";
 import { and, count, desc, eq, gt, gte, lte, sql, sum } from "drizzle-orm";
 
+import { daysInRange, STORE_TIME_ZONE } from "@/lib/date-range";
+
 export type Range = { from: Date; to: Date };
+
+// orders.created_at has no time zone and is filled by Postgres now(), so it holds the database's own local time.
+// The cast reads it back in that same zone, which keeps days right whether the database runs in UTC or Colombo.
+export const placedAt = sql`${orders.createdAt}::timestamptz`;
+const orderDay = sql<string>`to_char(${placedAt} at time zone ${sql.raw(`'${STORE_TIME_ZONE}'`)}, 'YYYY-MM-DD')`;
+const placedIn = (r: Range) =>
+  sql`${placedAt} between ${r.from.toISOString()}::timestamptz and ${r.to.toISOString()}::timestamptz`;
+const FILL_DAYS_UP_TO = 366;
 
 export async function getKpis(range: Range) {
   const [revenueRow, orderCountRow, refundsRow, newCustomersRow] = await Promise.all([
     db
-      .select({ total: sum(orders.total) })
+      .select({ total: sum(orders.total), count: count() })
       .from(orders)
       .where(
         and(
-          gte(orders.createdAt, range.from),
-          lte(orders.createdAt, range.to),
+          placedIn(range),
           sql`${orders.status} not in ('cancelled','refunded')`
         )
       ),
@@ -26,8 +35,7 @@ export async function getKpis(range: Range) {
       .from(orders)
       .where(
         and(
-          gte(orders.createdAt, range.from),
-          lte(orders.createdAt, range.to)
+          placedIn(range)
         )
       ),
     db
@@ -35,8 +43,7 @@ export async function getKpis(range: Range) {
       .from(orders)
       .where(
         and(
-          gte(orders.createdAt, range.from),
-          lte(orders.createdAt, range.to),
+          placedIn(range),
           eq(orders.status, "refunded")
         )
       ),
@@ -46,7 +53,8 @@ export async function getKpis(range: Range) {
       .where(
         and(
           gte(profiles.createdAt, range.from),
-          lte(profiles.createdAt, range.to)
+          lte(profiles.createdAt, range.to),
+          eq(profiles.role, "customer")
         )
       ),
   ]);
@@ -55,34 +63,36 @@ export async function getKpis(range: Range) {
   const ordersCount = Number(orderCountRow[0]?.count ?? 0);
   const refundCount = Number(refundsRow[0]?.count ?? 0);
   const newCustomers = Number(newCustomersRow[0]?.count ?? 0);
-  const aov = ordersCount > 0 ? revenue / ordersCount : 0;
+  // Cancelled and refunded orders are not in the revenue, so they must not be in its average either.
+  const paidFor = Number(revenueRow[0]?.count ?? 0);
+  const aov = paidFor > 0 ? revenue / paidFor : 0;
   const refundRate = ordersCount > 0 ? (refundCount / ordersCount) * 100 : 0;
-  return { revenue, ordersCount, aov, refundCount, refundRate, newCustomers };
+  return { revenue, ordersCount, droppedCount: ordersCount - paidFor, aov, refundCount, refundRate, newCustomers };
 }
 
 export async function getRevenueDaily(range: Range) {
   const rows = await db
     .select({
-      day: sql<string>`to_char(${orders.createdAt}, 'YYYY-MM-DD')`,
+      day: orderDay,
       revenue: sql<string>`coalesce(sum(${orders.total}),0)`,
       orderCount: sql<number>`count(*)::int`,
     })
     .from(orders)
     .where(
       and(
-        gte(orders.createdAt, range.from),
-        lte(orders.createdAt, range.to),
+        placedIn(range),
         sql`${orders.status} not in ('cancelled','refunded')`
       )
     )
-    .groupBy(sql`to_char(${orders.createdAt}, 'YYYY-MM-DD')`)
-    .orderBy(sql`to_char(${orders.createdAt}, 'YYYY-MM-DD')`);
+    .groupBy(orderDay)
+    .orderBy(orderDay);
 
-  return rows.map((r) => ({
-    day: r.day,
-    revenue: Number(r.revenue),
-    orderCount: Number(r.orderCount),
-  }));
+  const found = new Map(
+    rows.map((r) => [r.day, { day: r.day, revenue: Number(r.revenue), orderCount: Number(r.orderCount) }]),
+  );
+  const days = daysInRange(range);
+  if (rows.length === 0 || days.length > FILL_DAYS_UP_TO) return [...found.values()];
+  return days.map((day) => found.get(day) ?? { day, revenue: 0, orderCount: 0 });
 }
 
 export async function getOrdersByStatus(range: Range) {
@@ -94,8 +104,7 @@ export async function getOrdersByStatus(range: Range) {
     .from(orders)
     .where(
       and(
-        gte(orders.createdAt, range.from),
-        lte(orders.createdAt, range.to)
+        placedIn(range)
       )
     )
     .groupBy(orders.status);
@@ -112,8 +121,7 @@ export async function getPaymentMethodSplit(range: Range) {
     .from(orders)
     .where(
       and(
-        gte(orders.createdAt, range.from),
-        lte(orders.createdAt, range.to),
+        placedIn(range),
         sql`${orders.status} not in ('cancelled','refunded')`
       )
     )
@@ -137,8 +145,7 @@ export async function getTopProducts(range: Range, limit = 10) {
     .innerJoin(orders, eq(orders.id, orderItems.orderId))
     .where(
       and(
-        gte(orders.createdAt, range.from),
-        lte(orders.createdAt, range.to),
+        placedIn(range),
         sql`${orders.status} not in ('cancelled','refunded')`
       )
     )
@@ -165,8 +172,7 @@ export async function getTopCustomers(range: Range, limit = 10) {
     .from(orders)
     .where(
       and(
-        gte(orders.createdAt, range.from),
-        lte(orders.createdAt, range.to),
+        placedIn(range),
         sql`${orders.status} not in ('cancelled','refunded')`
       )
     )
@@ -213,8 +219,37 @@ export async function getOutOfStockCount() {
 }
 
 export async function getRecentOrders(limit = 5) {
-  return db.query.orders.findMany({
-    orderBy: (o, { desc }) => [desc(o.createdAt)],
-    limit,
-  });
+  return db
+    .select({
+      id: orders.id,
+      orderNumber: orders.orderNumber,
+      customerName: orders.customerName,
+      total: orders.total,
+      status: orders.status,
+      day: orderDay,
+    })
+    .from(orders)
+    .orderBy(desc(orders.createdAt))
+    .limit(limit);
+}
+
+/** Work waiting right now, whatever dates the dashboard shows. */
+export async function getWaitingCounts() {
+  const [[o], [p]] = await Promise.all([
+    db
+      .select({
+        pending: sql<number>`count(*) filter (where ${orders.status} = 'pending')::int`,
+        confirmed: sql<number>`count(*) filter (where ${orders.status} = 'confirmed')::int`,
+      })
+      .from(orders),
+    db
+      .select({
+        active: sql<number>`count(*)::int`,
+        out: sql<number>`count(*) filter (where ${products.stock} <= 0)::int`,
+        low: sql<number>`count(*) filter (where ${products.stock} > 0 and ${products.stock} <= ${products.lowStockThreshold})::int`,
+      })
+      .from(products)
+      .where(eq(products.isActive, true)),
+  ]);
+  return { ...o, ...p };
 }

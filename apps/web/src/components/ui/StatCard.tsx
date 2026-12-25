@@ -22,19 +22,19 @@ export function StatCard({
   const trendPositive = trend && trend.delta >= 0;
   return (
     <Card>
-      <CardContent className="flex items-start gap-4">
+      <CardContent className="flex h-full flex-col sm:flex-row items-start gap-2 sm:gap-4">
         {icon && (
           <div
             className={cn(
-              "w-10 h-10 rounded-xl flex items-center justify-center shrink-0",
+              "w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0",
               color
             )}
           >
             {icon}
           </div>
         )}
-        <div className="min-w-0">
-          <p className="text-2xl font-bold text-foreground truncate">
+        <div className="min-w-0 max-w-full">
+          <p className="text-lg sm:text-2xl font-bold text-foreground break-words sm:truncate">
             {value}
           </p>
           <p className="text-xs text-muted mt-0.5">{label}</p>

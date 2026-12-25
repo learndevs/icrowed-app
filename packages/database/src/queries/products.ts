@@ -1,4 +1,4 @@
-import { eq, ilike, and, desc, asc, sql, count, inArray } from "drizzle-orm";
+import { eq, ilike, and, or, exists, gt, lte, desc, asc, sql, count, inArray, type SQL } from "drizzle-orm";
 import { db } from "../db";
 import {
   products,
@@ -75,12 +75,34 @@ export async function getProductsByCategorySlug(
 export async function getProductsAdmin(opts?: {
   search?: string;
   categoryId?: string;
+  brandId?: string;
+  /** Same rules as the inventory page. */
+  stock?: "in" | "low" | "out";
   isActive?: boolean;
   limit?: number;
   offset?: number;
 }) {
-  const conditions: ReturnType<typeof eq>[] = [];
-  if (opts?.search) conditions.push(ilike(products.name, `%${opts.search}%`));
+  const lowAt = sql<number>`coalesce(${products.lowStockThreshold}, 5)`;
+  const conditions: (SQL | undefined)[] = [];
+  if (opts?.search) {
+    const like = `%${opts.search.replace(/[\\%_]/g, "\\$&")}%`;
+    conditions.push(
+      or(
+        ilike(products.name, like),
+        ilike(products.sku, like),
+        exists(
+          db
+            .select({ id: productVariants.id })
+            .from(productVariants)
+            .where(and(eq(productVariants.productId, products.id), ilike(productVariants.sku, like))),
+        ),
+      ),
+    );
+  }
+  if (opts?.brandId) conditions.push(eq(products.brandId, opts.brandId));
+  if (opts?.stock === "out") conditions.push(lte(products.stock, 0));
+  if (opts?.stock === "low") conditions.push(gt(products.stock, 0), lte(products.stock, lowAt));
+  if (opts?.stock === "in") conditions.push(gt(products.stock, lowAt));
   if (opts?.categoryId) conditions.push(eq(products.categoryId, opts.categoryId));
   if (opts?.isActive !== undefined) conditions.push(eq(products.isActive, opts.isActive));
 
@@ -108,7 +130,8 @@ export async function getProductsAdmin(opts?: {
       .leftJoin(categories, eq(products.categoryId, categories.id))
       .leftJoin(brands, eq(products.brandId, brands.id))
       .where(where)
-      .orderBy(desc(products.createdAt))
+      // The id settles ties, so no product shows on two pages or on none.
+      .orderBy(desc(products.createdAt), desc(products.id))
       .limit(opts?.limit ?? 20)
       .offset(opts?.offset ?? 0),
     db.select({ total: count() }).from(products).where(where),

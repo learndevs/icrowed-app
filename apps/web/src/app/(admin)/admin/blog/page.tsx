@@ -651,7 +651,7 @@ export default function AdminBlogPage() {
           <p className="py-12 text-center text-sm text-gray-500">No posts yet.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="card-table w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50/80 text-left text-xs uppercase tracking-wide text-gray-500">
                   <th className="px-4 py-3 font-medium">Title</th>
@@ -666,22 +666,22 @@ export default function AdminBlogPage() {
                   <tr key={post.id} className="hover:bg-gray-50/50">
                     <td className="px-4 py-3">
                       <p className="font-medium text-gray-900 line-clamp-1">{post.title}</p>
-                      <p className="text-xs text-gray-400">/blog/{post.slug}</p>
+                      <p className="text-xs font-normal text-gray-400">/blog/{post.slug}</p>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Type" className="px-4 py-3">
                       <Badge variant={post.postType === "review" ? "primary" : "default"}>
                         {post.postType === "review" ? "Review" : "Article"}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Status" className="px-4 py-3">
                       <Badge variant={post.isPublished ? "success" : "default"}>
                         {post.isPublished ? "Published" : "Draft"}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-gray-500 whitespace-nowrap">
+                    <td data-label="Updated" className="px-4 py-3 text-gray-500 whitespace-nowrap">
                       {new Date(post.updatedAt).toLocaleDateString()}
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-actions className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1">
                         {post.isPublished && (
                           <a

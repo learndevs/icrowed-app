@@ -197,6 +197,7 @@ export function LoyaltyAdmin({
             </div>
             <Button
               variant="outline"
+              className="shrink-0"
               onClick={() =>
                 setTiers((p) => [...p, { name: "New tier", minSpend: 0, earnMultiplier: 1, perks: "", color: "" }])
               }

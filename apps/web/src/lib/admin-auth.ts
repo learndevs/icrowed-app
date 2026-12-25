@@ -3,7 +3,7 @@ import "server-only";
 import { db, profiles } from "@icrowd/database";
 import { eq } from "drizzle-orm";
 import { getSessionUser } from "@/lib/session";
-import { staffSessionExpired } from "@/lib/staff-2fa";
+import { staff2faRequired, staffSessionExpired } from "@/lib/staff-2fa";
 
 export type StaffRole = "admin" | "operator";
 
@@ -29,9 +29,10 @@ export async function getStaffFromSession(opts?: { allowWithout2fa?: boolean }):
 
   if (!profile?.isActive) return null;
   if (profile.role !== "admin" && profile.role !== "operator") return null;
-  if (!profile.twoFactorEnabled && !opts?.allowWithout2fa) return null;
+  const twoFactorEnabled = profile.twoFactorEnabled || !staff2faRequired();
+  if (!twoFactorEnabled && !opts?.allowWithout2fa) return null;
   // Admin needs a fresh sign-in (password + code) every 12 hours.
   if (staffSessionExpired(user.sessionCreatedAt)) return null;
 
-  return { userId: user.id, email: profile.email, role: profile.role, twoFactorEnabled: profile.twoFactorEnabled };
+  return { userId: user.id, email: profile.email, role: profile.role, twoFactorEnabled };
 }

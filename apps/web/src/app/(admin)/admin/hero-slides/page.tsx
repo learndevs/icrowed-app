@@ -302,12 +302,12 @@ export default function AdminHeroSlidesPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold">Home Carousel</h2>
           <p className="text-sm text-[var(--muted)]">Slides at the top of the home page. Changes go live within a minute.</p>
         </div>
-        <Button onClick={() => { setShowAdd(!showAdd); setError(null); }}>
+        <Button className="shrink-0" onClick={() => { setShowAdd(!showAdd); setError(null); }}>
           <Plus className="w-4 h-4" /> Add slide
         </Button>
       </div>

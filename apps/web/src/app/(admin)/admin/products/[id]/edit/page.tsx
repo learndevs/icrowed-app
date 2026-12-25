@@ -387,7 +387,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   return (
     <div className="min-h-full">
       {/* ── Page header ── */}
-      <div className="flex items-center justify-between mb-7">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
         <div className="flex items-center gap-3">
           <Link href="/admin/products">
             <button
@@ -399,7 +399,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           </Link>
           <div>
             <h1 className="text-xl font-bold text-gray-900 leading-none">Edit Product</h1>
-            <p className="text-sm text-gray-400 mt-1 truncate max-w-xs">{name || "Loading…"}</p>
+            <p className="text-sm text-gray-400 mt-1 truncate max-w-64 sm:max-w-xs">{name || "Loading…"}</p>
           </div>
         </div>
 
