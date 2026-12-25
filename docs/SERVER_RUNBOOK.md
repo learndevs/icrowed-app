@@ -121,6 +121,7 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f <file>
 | 29 | `drizzle/0015_two_factor.sql` | Two-step verification (authenticator app) for admin/operator accounts. **Deploy the new code in the same step:** without the column, every login fails. |
 | 30 | `drizzle/0016_pos_sync.sql` | Stock goes back when an order is cancelled or refunded, and the POS connection (Admin → Inventory → POS connection, off by default). **Run it before restarting:** checkout needs these tables. |
 | 31 | `drizzle/0017_store_counts.sql` | Store count page (Admin → Inventory → Store count): scan stock in a store, the POS collects the count. |
+| 32 | `drizzle/0018_free_delivery_bank_payment.sql` | "Free when the customer pays by bank transfer" per delivery type (Admin → Settings → Shipping, off by default). **Run it before restarting:** checkout reads this column. |
 
 To check that the newest migrations are in:
 

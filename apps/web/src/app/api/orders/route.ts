@@ -114,14 +114,14 @@ export async function POST(req: NextRequest) {
           0,
         );
 
-        const deliveryResult = await computeDeliveryFeeForType(deliveryTypeId, subtotal, tx);
+        const deliveryResult = await computeDeliveryFeeForType(deliveryTypeId, subtotal, paymentMethod, tx);
         if (!deliveryResult) {
           throw new OrderItemError("Invalid delivery type");
         }
 
         const { fee: validatedShippingCost, type: deliveryType } = deliveryResult;
         if (Math.abs(Number(shippingCost) - validatedShippingCost) > 0.01) {
-          throw new OrderItemError("Shipping cost mismatch");
+          throw new OrderItemError("The delivery fee has changed. Please refresh the page and try again.");
         }
 
         let redemption = { points: 0, discount: 0 };

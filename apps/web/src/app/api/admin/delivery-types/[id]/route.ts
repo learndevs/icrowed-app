@@ -17,6 +17,7 @@ function serializeType(row: NonNullable<Awaited<ReturnType<typeof getDeliveryTyp
     description: row.description,
     priceLkr: Number(row.priceLkr),
     eligibleForFreeShipping: row.eligibleForFreeShipping,
+    freeWithBankTransfer: row.freeWithBankTransfer,
     sortOrder: row.sortOrder,
     isActive: row.isActive,
     createdAt: row.createdAt,
@@ -36,13 +37,14 @@ export async function PUT(req: NextRequest, context: RouteContext) {
     }
 
     const body = await req.json();
-    const { name, slug, description, priceLkr, eligibleForFreeShipping, sortOrder, isActive } =
+    const { name, slug, description, priceLkr, eligibleForFreeShipping, freeWithBankTransfer, sortOrder, isActive } =
       body as {
         name?: string;
         slug?: string;
         description?: string | null;
         priceLkr?: number;
         eligibleForFreeShipping?: boolean;
+        freeWithBankTransfer?: boolean;
         sortOrder?: number;
         isActive?: boolean;
       };
@@ -57,6 +59,7 @@ export async function PUT(req: NextRequest, context: RouteContext) {
       description,
       priceLkr,
       eligibleForFreeShipping,
+      freeWithBankTransfer,
       sortOrder,
       isActive,
     });

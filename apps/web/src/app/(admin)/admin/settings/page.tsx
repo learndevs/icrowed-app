@@ -89,6 +89,7 @@ export default async function AdminSettingsPage({
                 description: t.description ?? "",
                 priceLkr: Number(t.priceLkr),
                 eligibleForFreeShipping: t.eligibleForFreeShipping,
+                freeWithBankTransfer: t.freeWithBankTransfer,
                 sortOrder: t.sortOrder,
                 isActive: t.isActive,
               }))}

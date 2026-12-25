@@ -85,7 +85,7 @@ export const SETTINGS_TABS = [
   { key: "store", label: "Store Info", find: "store name currency address logo favicon branding social links facebook instagram tiktok youtube email phone" },
   { key: "contact", label: "Contact Page", find: "contact us heading address phone whatsapp email social opening hours map" },
   { key: "locations", label: "Locations", find: "shops stores pickup branch kandy kottawa matara google business" },
-  { key: "shipping", label: "Shipping", find: "delivery types price free shipping threshold courier express standard" },
+  { key: "shipping", label: "Shipping", find: "delivery types price free shipping threshold bank payment courier express standard" },
   { key: "tax", label: "Tax", find: "vat rate" },
   { key: "policies", label: "Policies", find: "returns refund privacy terms warranty" },
   { key: "notifications", label: "Notifications", find: "alerts email recipients new order low stock refund review" },
