@@ -2,13 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import {
-  ChevronRight,
-} from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { ProductDetailClient } from "./ProductDetailClient";
 import { ProductImages } from "./ProductImages";
 import { ProductReviews, type ProductReviewItem } from "./ProductReviews";
-import { ProductTopLayout } from "./ProductTopLayout";
 import {
   ProductRatingSummary,
   ProductReviewStatsProvider,
@@ -16,7 +13,7 @@ import {
 import { ProductSpecifications } from "@/components/products/ProductSpecifications";
 import { ProductShortDescription } from "@/components/products/ProductShortDescription";
 import { ProductWarranty } from "@/components/products/ProductWarranty";
-import { hasShortDescription } from "@/lib/short-description";
+import { parseShortDescriptionLines } from "@/lib/short-description";
 import { specificationsToMarkdown, hasSpecifications } from "@/lib/specifications";
 import {
   getProductBySlug,
@@ -107,12 +104,8 @@ const getProductPageData = cache(async (slug: string) => {
     warranty: p.warranty ?? "",
     brand,
     category,
-    /** Features for bullet list — short desc first, else legacy full desc */
-    featureBullets: shortDescription.trim() || description.trim(),
     showFullDescription: Boolean(
-      shortDescription.trim() &&
-        description.trim() &&
-        description.trim() !== shortDescription.trim(),
+      description.trim() && description.trim() !== shortDescription.trim(),
     ),
     specificationsMarkdown: specificationsToMarkdown(p.specifications),
     hasSpecifications: hasSpecifications(p.specifications),
@@ -288,6 +281,13 @@ export default async function ProductDetailPage({ params }: Props) {
     itemListElement: breadcrumbItems,
   };
 
+  const points = parseShortDescriptionLines(product.shortDescription);
+  // Four points up top; a single leftover joins them instead of getting its own section.
+  const topCount = points.length === 5 ? 5 : 4;
+  const morePoints = points.slice(topCount);
+  const hasDetails =
+    product.showFullDescription || morePoints.length > 0 || product.hasSpecifications;
+
   return (
     <div className="bento-bg min-h-screen">
       <script
@@ -339,16 +339,16 @@ export default async function ProductDetailPage({ params }: Props) {
         </nav>
 
         {/* ── Top section: image + info ─────────────────────────────────── */}
-        <ProductTopLayout
-          gallery={
+        <section className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="min-w-0 self-start lg:sticky lg:top-24">
             <ProductImages
               images={product.images}
               productName={product.name}
               gradient={product.gradient}
             />
-          }
-          fixed={
-            <>
+          </div>
+
+          <div className="bento-card flex min-w-0 flex-col gap-5 p-5 sm:p-7">
 
             {/* Stock (base SKU only — variant stock is in the buy box) */}
             {product.variants.length === 0 &&
@@ -405,25 +405,20 @@ export default async function ProductDetailPage({ params }: Props) {
                   return raw ? normalizeProductImageUrl(raw) : null;
                 })(),
               }}
-            />
-            </>
-          }
-        >
-
-            {/* Feature highlights — bullet list */}
-            {hasShortDescription(product.featureBullets) && (
-              <ProductShortDescription text={product.featureBullets} />
-            )}
-
-            {/* Full description (when separate from short bullets) */}
-            {product.showFullDescription && (
-              <p className="text-sm text-gray-500 leading-relaxed border-t border-gray-100 pt-4">
-                {product.description}
-              </p>
-            )}
-
-            {product.warranty.trim() && (
+            >
               <ProductWarranty text={product.warranty} />
+            </ProductDetailClient>
+
+            <ProductShortDescription text={points.slice(0, topCount).join("\n")} />
+
+            {hasDetails && (
+              <a
+                href="#details"
+                className="inline-flex items-center gap-1 self-start text-sm font-semibold text-sky-700 hover:text-sky-900"
+              >
+                See full details
+                <ChevronDown className="h-4 w-4" aria-hidden />
+              </a>
             )}
 
             <TagChips
@@ -433,11 +428,38 @@ export default async function ProductDetailPage({ params }: Props) {
                 category: product.category,
               })}
             />
-        </ProductTopLayout>
+          </div>
+        </section>
 
-        {/* ── Specifications ──────────────────────────────────────────────── */}
-        {product.hasSpecifications && (
-          <ProductSpecifications markdown={product.specificationsMarkdown} />
+        {/* ── Description, remaining points, specifications ───────────────── */}
+        {hasDetails && (
+          <div id="details" className="flex scroll-mt-24 flex-col gap-4">
+            {product.showFullDescription && (
+              <section className="bento-card p-5 sm:p-8">
+                <h2 className="text-xl font-black uppercase tracking-wide text-gray-900">Description</h2>
+                <p className="mt-4 max-w-3xl whitespace-pre-line text-base leading-7 text-gray-700">
+                  {product.description.trim()}
+                </p>
+              </section>
+            )}
+
+            {morePoints.length > 0 && (
+              <section className="bento-card p-5 sm:p-8">
+                <h2 className="text-xl font-black uppercase tracking-wide text-gray-900">More highlights</h2>
+                <ul className="mt-4 list-disc gap-x-10 pl-5 text-sm leading-relaxed text-gray-700 sm:columns-2">
+                  {morePoints.map((point, i) => (
+                    <li key={i} className="mb-3 break-inside-avoid">
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {product.hasSpecifications && (
+              <ProductSpecifications markdown={product.specificationsMarkdown} />
+            )}
+          </div>
         )}
 
         {/* ── Reviews ─────────────────────────────────────────────────────── */}

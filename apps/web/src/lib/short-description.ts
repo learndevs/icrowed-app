@@ -30,7 +30,3 @@ function splitLegacyFeatureLine(text: string): string[] {
   const parts = text.split(/\s+(?=[A-Z0-9])/).map((p) => p.trim()).filter(Boolean);
   return parts.length > 1 ? parts : [text.trim()];
 }
-
-export function hasShortDescription(raw: string | null | undefined): boolean {
-  return Boolean(raw?.trim());
-}

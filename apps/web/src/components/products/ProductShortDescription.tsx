@@ -15,7 +15,7 @@ function FeatureRow({ text }: { text: string }) {
   return (
     <li className="flex items-start gap-3">
       <FeatureBullet />
-      <span className="flex-1 text-sm leading-relaxed text-gray-500">{text}</span>
+      <span className="flex-1 text-sm leading-relaxed text-gray-700">{text}</span>
     </li>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AlertTriangle, ChevronRight, PackageX } from "lucide-react";
 import {
   activeVariantDimensions,
@@ -37,6 +37,8 @@ interface Props {
   };
   /** Set when the admin has the WhatsApp button turned on. */
   whatsapp?: { number: string; storeName: string } | null;
+  /** Shown right under the buttons. */
+  children?: ReactNode;
 }
 
 function matchesPartial(
@@ -158,7 +160,7 @@ function BaseStockIndicator({ stock }: Readonly<{ stock: number }>) {
   return null;
 }
 
-export function ProductDetailClient({ product, whatsapp }: Readonly<Props>) {
+export function ProductDetailClient({ product, whatsapp, children }: Readonly<Props>) {
   const { addItem } = useCart();
   const router = useRouter();
 
@@ -382,6 +384,8 @@ export function ProductDetailClient({ product, whatsapp }: Readonly<Props>) {
           This selection is out of stock.
         </p>
       )}
+
+      {children}
 
       {whatsapp && (
         <a

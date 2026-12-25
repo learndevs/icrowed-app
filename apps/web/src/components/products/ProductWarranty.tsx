@@ -41,7 +41,7 @@ export function ProductWarranty({ text, compact }: ProductWarrantyProps) {
   }
 
   return (
-    <div className="flex items-center gap-2.5 border-t border-gray-100 pt-4">
+    <div className="flex items-center gap-2.5">
       <WarrantyIcon />
       <span className="text-sm font-medium text-gray-700">{trimmed}</span>
     </div>
